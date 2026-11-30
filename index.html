@@ -5144,13 +5144,14 @@ function botFecha(s){ if(!s)return""; const d=new Date(s); if(isNaN(d))return"";
   return d.toLocaleDateString("es-PA",{day:"2-digit",month:"short"})+" "+hh; }
 function botPausado(c){ return c&&c.pausado_hasta&&new Date(c.pausado_hasta).getTime()>Date.now(); }
 function botTel(p){ const s=String(p||"").replace(/\D/g,""); if(s.length===11&&s.startsWith("507"))return "+507 "+s.slice(3,7)+"-"+s.slice(7); return "+"+s; }
-function botUltimo(c){ const h=Array.isArray(c.historial)?c.historial:[]; if(!h.length)return""; const m=h[h.length-1]; return (m.role==="assistant"?"· ":"")+String(m.content||"").replace(/\s+/g," ").slice(0,90); }
+function botUltimo(c){ let t=c.ultimo_texto; if(t==null){ const h=Array.isArray(c.historial)?c.historial:[]; if(!h.length)return""; const m=h[h.length-1]; t=m.content; return (m.role==="assistant"?"· ":"")+String(t||"").replace(/\s+/g," ").slice(0,90); } t=String(t).split("\n[Sistema:")[0]; return (c.ultima_direccion==="out"?"· ":"")+t.replace(/\s+/g," ").slice(0,90); }
+function botVentanaChat(c){ if(!c.ultimo_in_at)return false; return (Date.now()-new Date(c.ultimo_in_at).getTime())<24*3600000; }
 
 async function botLoad(){
   if(A._botLoading)return; A._botLoading=true;
   try{
     const [c,l,k]=await Promise.all([
-      sb.from("ac_wa_chats").select("*").order("ultimo_msg_at",{ascending:false}).limit(300),
+      sb.from("ac_wa_chats_resumen").select("*").order("ultimo_msg_at",{ascending:false}).limit(300),
       sb.from("ac_wa_leads").select("*").order("id",{ascending:false}).limit(300),
       sb.from("ac_kv").select("k,v")
     ]);
@@ -5182,7 +5183,7 @@ function viewBot(){
   if(tab==="chats"){
     if(!chats.length) return h+emptyState("chat","Sin conversaciones todavía","Cuando un cliente escriba al número del bot, la conversación aparecerá aquí.");
     h+=`<div class="listgrid">`+chats.map(c=>{
-      const p=botPausado(c), n=(Array.isArray(c.historial)?c.historial.length:0);
+      const p=botPausado(c), n=(c.n_msgs!=null?c.n_msgs:(Array.isArray(c.historial)?c.historial.length:0)), vOk=botVentanaChat(c);
       const dt=c.datos||{}; const veh=[dt.marca,dt.modelo,dt.anio].filter(Boolean).join(" ");
       return `<div class="card" data-act="botchat:${encodeURIComponent(c.phone)}" style="cursor:pointer;border-left:4px solid ${p?'#b45309':'#147a45'}">
         <div class="row" style="gap:8px;align-items:flex-start"><div style="flex:1;min-width:0">
@@ -5190,7 +5191,7 @@ function viewBot(){
           <div class="muted" style="font-size:11.5px">${esc(botTel(c.phone))}${veh?' · '+esc(veh):''}</div>
         </div>${p?softBadge('#b45309','Bot pausado'):softBadge('#147a45','Bot activo')}</div>
         ${n?`<div class="muted" style="font-size:11.5px;margin-top:5px;line-height:1.4">${esc(botUltimo(c))}</div>`:''}
-        <div class="muted" style="font-size:10.5px;margin-top:6px">${esc(botFecha(c.ultimo_msg_at))} · ${n} mensaje${n===1?'':'s'}${dt.pieza?' · '+esc(String(dt.pieza).slice(0,40)):''}</div>
+        <div class="muted" style="font-size:10.5px;margin-top:6px">${esc(botFecha(c.ultimo_msg_at))} · ${n} mensaje${n===1?'':'s'}${dt.pieza?' · '+esc(String(dt.pieza).slice(0,40)):''}${vOk?'':' · <span style="color:#b45309">ventana cerrada</span>'}</div>
       </div>`;}).join('')+`</div>`;
     return h;
   }
