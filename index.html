@@ -5376,10 +5376,10 @@ async function botPausar(phone,on){
   const val=on?new Date(Date.now()+horas*3600000).toISOString():null;
   const c=(A._botChats||[]).find(x=>String(x.phone)===String(phone)); if(c)c.pausado_hasta=val;
   render();
-  try{ await sb.from("ac_wa_chats").update({pausado_hasta:val}).eq("phone",phone);
-    toast(on?"⏸ Bot pausado "+horas+" h en este chat":"▶ Bot reanudado");
+  try{ const {error}=await sb.from("ac_wa_chats").update({pausado_hasta:val}).eq("phone",phone);
+    if(error)throw new Error(error.message);
     logAccion(on?"Pausar bot":"Reanudar bot","Bot WhatsApp",String(phone));
-  }catch(e){ toast("No se pudo guardar el cambio"); }
+  }catch(e){ if(c)c.pausado_hasta=on?null:val; render(); toast("No se pudo guardar el cambio"); }
 }
 
 function botLeadSheet(id){
