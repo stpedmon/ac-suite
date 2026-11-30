@@ -439,6 +439,30 @@
 .ac-stat{min-width:0}
 .ac-stat .sk,.ac-stat .sv{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .wrap{overflow-x:clip}
+.wa-split{display:grid;grid-template-columns:1fr;gap:12px}
+.wa-lista{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.wa-row{display:flex;gap:10px;align-items:flex-start;padding:10px 11px;cursor:pointer;border-bottom:1px solid var(--line);transition:background .12s}
+.wa-row:last-child{border-bottom:none}
+.wa-row:hover{background:var(--subtle)}
+.wa-row.on{background:var(--subtle);box-shadow:inset 3px 0 0 #147a45}
+.wa-fav{width:36px;height:36px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;flex-shrink:0}
+.wa-tag{font-size:10px;background:var(--subtle);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.wa-row.on .wa-tag{background:var(--surface)}
+.wa-conv{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);min-height:420px}
+.wa-conv .wa-body{flex:1}
+.wa-datos{padding:7px 11px;background:var(--subtle);border-bottom:1px solid var(--line);font-size:11.5px;line-height:1.5}
+.wa-vacia{align-items:center;justify-content:center}
+.wa-volver{font-size:17px!important}
+@media(min-width:900px){
+  .wa-split{grid-template-columns:330px 1fr;align-items:stretch;height:calc(100vh - 250px);min-height:470px}
+  .wa-split.solo{grid-template-columns:1fr}
+  .wa-lista{overflow-y:auto}
+  .wa-conv{min-height:0}
+  .wa-volver{display:none}
+}
+@media(max-width:899px){
+  .wa-conv{height:calc(100vh - 290px);min-height:360px}
+}
 .wa-dock{position:fixed;z-index:52;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom))}
 .wa-panel{display:flex;flex-direction:column;height:56vh;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 12px 40px rgba(16,18,23,.28);animation:waUp .26s cubic-bezier(.2,.7,.2,1) both}
 @keyframes waUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -5180,21 +5204,7 @@ function viewBot(){
 
   h+=`<div class="row" style="gap:6px;margin-bottom:14px;flex-wrap:wrap">`+BOT_TABS.map(t=>`<button class="btn ${tab===t[0]?'btnDark':'btnGhost'}" style="padding:7px 14px" data-act="bottab:${t[0]}">${esc(t[1])}${t[0]==='leads'&&sinAt?` (${sinAt})`:''}</button>`).join('')+`<button class="btn btnGhost" style="padding:7px 14px;margin-left:auto" data-act="botreload">↻ Actualizar</button></div>`;
 
-  if(tab==="chats"){
-    if(!chats.length) return h+emptyState("chat","Sin conversaciones todavía","Cuando un cliente escriba al número del bot, la conversación aparecerá aquí.");
-    h+=`<div class="listgrid">`+chats.map(c=>{
-      const p=botPausado(c), n=(c.n_msgs!=null?c.n_msgs:(Array.isArray(c.historial)?c.historial.length:0)), vOk=botVentanaChat(c);
-      const dt=c.datos||{}; const veh=[dt.marca,dt.modelo,dt.anio].filter(Boolean).join(" ");
-      return `<div class="card" data-act="botchat:${encodeURIComponent(c.phone)}" style="cursor:pointer;border-left:4px solid ${p?'#b45309':'#147a45'}">
-        <div class="row" style="gap:8px;align-items:flex-start"><div style="flex:1;min-width:0">
-          <b style="font-size:14px">${esc(dt.nombre||c.nombre||botTel(c.phone))}</b>
-          <div class="muted" style="font-size:11.5px">${esc(botTel(c.phone))}${veh?' · '+esc(veh):''}</div>
-        </div>${p?softBadge('#b45309','Bot pausado'):softBadge('#147a45','Bot activo')}</div>
-        ${n?`<div class="muted" style="font-size:11.5px;margin-top:5px;line-height:1.4">${esc(botUltimo(c))}</div>`:''}
-        <div class="muted" style="font-size:10.5px;margin-top:6px">${esc(botFecha(c.ultimo_msg_at))} · ${n} mensaje${n===1?'':'s'}${dt.pieza?' · '+esc(String(dt.pieza).slice(0,40)):''}${vOk?'':' · <span style="color:#b45309">ventana cerrada</span>'}</div>
-      </div>`;}).join('')+`</div>`;
-    return h;
-  }
+  if(tab==="chats") return h+botVistaChats(chats);
 
   if(tab==="leads"){
     if(!leads.length) return h+emptyState("inbox","Sin leads todavía","Cuando alguien pida una cotización formal por WhatsApp, el lead aparecerá aquí.");
@@ -5294,13 +5304,15 @@ function botSeparador(t){ return '<div style="text-align:center;margin:12px 0 6p
 function botPintarHilo(){
   const H=A._botHilo; if(!H)return;
   const cont=document.getElementById("botHilo"); if(!cont)return;
-  const alFinal=cont.scrollHeight-cont.scrollTop-cont.clientHeight<80;
+  if(cont._waBind!==H.phone){ cont._waBind=H.phone; cont.addEventListener("scroll",()=>{ H._scroll=cont.scrollTop; H._abajo=cont.scrollHeight-cont.scrollTop-cont.clientHeight<80; }); if(H._scroll!=null)cont.scrollTop=H._scroll; }
+  const alFinal=(cont.scrollTop===0&&H._abajo!==false)||cont.scrollHeight-cont.scrollTop-cont.clientHeight<80;
   const msgs=H.msgs||[];
   cont.innerHTML=(H.hayMas?`<div style="text-align:center;margin:6px 0"><button class="btn btnGhost" style="padding:5px 12px;font-size:11.5px" id="botMas">Ver mensajes anteriores</button></div>`:'')
     +(msgs.length?(()=>{let dia="",out="";msgs.forEach(m=>{const d=botDia(m.created_at);const b=botBurbuja(m,H.fotos||[]);if(!b)return;if(d&&d!==dia){out+=botSeparador(d);dia=d;}out+=b;});return out||`<div class="muted" style="font-size:12px;text-align:center;padding:24px 0">Sin mensajes para mostrar.</div>`;})():`<div class="muted" style="font-size:12px;text-align:center;padding:24px 0">Sin mensajes en esta conversación.</div>`);
   const mas=document.getElementById("botMas"); if(mas)mas.onclick=()=>botHiloCargar(H.phone,true);
   cont.querySelectorAll("[data-botimg]").forEach(i=>{ i.onclick=()=>window.open(i.getAttribute("data-botimg"),"_blank"); });
-  if(alFinal||H._primera){ cont.scrollTop=cont.scrollHeight; H._primera=false; }
+  if(alFinal||H._primera){ cont.scrollTop=cont.scrollHeight; H._primera=false; } else if(H._scroll!=null){ cont.scrollTop=H._scroll; }
+  H._scroll=cont.scrollTop;
   const v=botVentana(); const badge=document.getElementById("botVentana");
   if(badge)badge.innerHTML=v.abierta
     ? `<span style="color:#147a45;font-weight:600">Ventana abierta</span> · puedes escribir libre por ${esc(v.resta)}`
@@ -5405,19 +5417,78 @@ async function botCfgSave(){
 }
 
 /* ───────── Chat acoplado: se queda abierto mientras trabajas ───────── */
+function botInline(){ return A.view==="bot" && (A._botTab||"chats")==="chats"; }
+function botAbierto(){ return (A._waDock&&A._waDock.phone)||null; }
+function botIniciales(s){ const t=String(s||"").trim().split(/\s+/).filter(Boolean); if(!t.length)return"?"; return ((t[0][0]||"")+(t.length>1?(t[1][0]||""):"")).toUpperCase(); }
+function botColor(s){ const c=["#2f6d8c","#147a45","#b45309","#7a3e9a","#bb231e","#0e7490"]; let n=0; String(s||"").split("").forEach(ch=>n+=ch.charCodeAt(0)); return c[n%c.length]; }
+
+function botFila(c,activo){
+  const dt=c.datos||{}, p=botPausado(c), vOk=botVentanaChat(c);
+  const nom=dt.nombre||c.nombre||botTel(c.phone);
+  const prev=botUltimo(c);
+  return `<div class="wa-row${activo?' on':''}" data-act="botchat:${encodeURIComponent(c.phone)}">
+    <span class="wa-fav" style="background:${botColor(nom)}">${esc(botIniciales(nom))}</span>
+    <div style="flex:1;min-width:0">
+      <div class="row" style="gap:6px;align-items:baseline"><b style="font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nom)}</b><span class="muted" style="font-size:10px;flex-shrink:0">${esc(botFecha(c.ultimo_msg_at))}</span></div>
+      <div class="muted" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px">${esc(prev||botTel(c.phone))}</div>
+      <div class="row" style="gap:5px;margin-top:3px;flex-wrap:wrap">
+        <span class="wa-tag" style="color:${p?'#b45309':'#147a45'}">${p?'Bot pausado':'Bot activo'}</span>
+        ${vOk?'':'<span class="wa-tag" style="color:#b45309">Ventana cerrada</span>'}
+        ${dt.modelo?`<span class="wa-tag muted">${esc([dt.marca,dt.modelo].filter(Boolean).join(" "))}</span>`:''}
+      </div>
+    </div></div>`;
+}
+
+function botConvHTML(c,conVolver){
+  const dt=c.datos||{}, p=botPausado(c);
+  const nom=dt.nombre||c.nombre||botTel(c.phone);
+  const veh=[dt.marca,dt.modelo,dt.anio].filter(Boolean).join(" ");
+  return `<div class="wa-conv">
+    <div class="wa-head">
+      ${conVolver?`<button class="wa-ib wa-volver" data-act="botlista" title="Volver a la lista">&#8592;</button>`:''}
+      <span class="wa-fav" style="background:${botColor(nom)};width:30px;height:30px;font-size:11px">${esc(botIniciales(nom))}</span>
+      <div style="flex:1;min-width:0;line-height:1.2">
+        <div style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nom)}</div>
+        <div class="muted" style="font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(botTel(c.phone))}${veh?' · '+esc(veh):''}</div>
+      </div>
+      <button class="wa-ib" data-act="botpausa" title="${p?'Reanudar el bot':'Pausar el bot'}" style="color:${p?'#147a45':'#b45309'};font-size:13px">${p?'&#9654;':'&#9208;'}</button>
+    </div>
+    ${(dt.pieza||dt.correo||dt.vin)?`<div class="wa-datos">${[dt.pieza?'<b>Pieza:</b> '+esc(dt.pieza):'',dt.correo?'<b>Correo:</b> '+esc(dt.correo):'',dt.vin?'<b>VIN:</b> '+esc(dt.vin):''].filter(Boolean).join(' &nbsp;·&nbsp; ')}</div>`:''}
+    <div class="wa-body" id="botHilo"><div class="muted" style="text-align:center;padding:26px 0;font-size:12px"><span class="spin"></span> Cargando…</div></div>
+    <div class="wa-foot">
+      <div id="botVentana" class="muted" style="font-size:10px;line-height:1.45"></div>
+      <a class="btn btnGhost" href="https://wa.me/${attr(String(c.phone).replace(/\D/g,''))}" target="_blank" style="width:100%;margin-top:7px;text-align:center;text-decoration:none;padding:7px">Escribirle desde tu WhatsApp &#8599;</a>
+      <div class="muted" style="font-size:9.5px;margin-top:5px;line-height:1.45">Abre <b>tu</b> WhatsApp: el cliente lo recibe desde tu número, no desde el del bot. Responder con el número del bot se habilita al conectar el chip nuevo.</div>
+    </div>
+  </div>`;
+}
+
+function botVistaChats(chats){
+  if(!chats.length) return emptyState("chat","Sin conversaciones todavía","Cuando un cliente escriba al número del bot, la conversación aparecerá aquí.");
+  const abierto=botAbierto();
+  const c=chats.find(x=>String(x.phone)===String(abierto));
+  const angosto=(typeof window!=="undefined"&&window.innerWidth<900);
+  const lista=`<div class="wa-lista">`+chats.map(x=>botFila(x,String(x.phone)===String(abierto))).join('')+`</div>`;
+  if(angosto){
+    if(c&&!A._botLista) return `<div class="wa-split solo">`+botConvHTML(c,true)+`</div>`;
+    return `<div class="wa-split solo">`+lista+`</div>`;
+  }
+  return `<div class="wa-split">`+lista+(c?botConvHTML(c,false):`<div class="wa-conv wa-vacia"><div class="muted" style="text-align:center;padding:40px 20px;font-size:12.5px;line-height:1.6">Elige una conversación de la lista<br>para verla aquí.</div></div>`)+`</div>`;
+}
+
 function waDockGuardar(){ try{ localStorage.setItem("ac_wa_dock", A._waDock?JSON.stringify({phone:A._waDock.phone,min:!!A._waDock.min}):""); }catch(e){} }
 function waDockRestaurar(){ try{ const d=JSON.parse(localStorage.getItem("ac_wa_dock")||"null"); if(d&&d.phone)A._waDock={phone:String(d.phone),min:!!d.min,nuevos:0}; }catch(e){} }
 
 function waAbrir(phone){
   phone=String(phone||""); if(!phone)return;
   const mismo=A._waDock&&A._waDock.phone===phone;
-  A._waDock={phone:phone,min:false,nuevos:0};
+  A._waDock={phone:phone,min:false,nuevos:0}; A._botLista=false;
   waDockGuardar();
   if(!mismo){
     A._botHilo={phone:phone,msgs:[],hayMas:false,fotos:null,ultimoIn:null,_primera:true,cargando:false};
     const r=document.getElementById("waRoot"); if(r)r.innerHTML="";
   }
-  waMount();
+  if(botInline())render(); else waMount();
   if(!mismo){ botHiloCargar(phone,false); botCanal(phone); }
 }
 function waCerrar(){ botCanal(null); A._waDock=null; A._botHilo=null; waDockGuardar(); waMount(); }
@@ -5426,6 +5497,7 @@ function waMin(v){ if(!A._waDock)return; A._waDock.min=v; if(!v)A._waDock.nuevos
 function waMount(){
   let root=document.getElementById("waRoot"); if(!root)return;
   const D=A._waDock;
+  if(botInline()){ if(root.innerHTML)root.innerHTML=""; if(D)botPintarHilo(); return; }
   if(!D||!A.user){ if(root.innerHTML){ root.innerHTML=""; } return; }
   const c=(A._botChats||[]).find(x=>String(x.phone)===D.phone)||{phone:D.phone};
   const dt=c.datos||{}; const nom=dt.nombre||c.nombre||botTel(D.phone);
@@ -5494,9 +5566,11 @@ document.addEventListener("click",e=>{
   else if(c==="provgestion")provGestion();
   else if(c==="provnuevo")provCrearModal();
   else if(c==="vin"){vinModal();}
-  else if(c==="bottab"){A._botTab=p[1];render();}
+  else if(c==="bottab"){A._botTab=p[1];A._botLista=false;render();}
   else if(c==="botreload"){A._botChats=undefined;render();}
   else if(c==="botchat"){waAbrir(decodeURIComponent(p[1]||""));}
+  else if(c==="botlista"){A._botLista=true;render();}
+  else if(c==="botpausa"){const ph=botAbierto();const cc=(A._botChats||[]).find(x=>String(x.phone)===String(ph));if(ph)botPausar(ph,!botPausado(cc||{}));}
   else if(c==="botlead"){botLeadSheet(p[1]);}
   else if(c==="botcfgsave"){botCfgSave();}
   else if(c==="vinai"){ const d=A._vinLast; const veh=d?(d.model?(d.model+(d.year?(" "+d.year):"")):((d.brand||"auto chino")+(d.year?(" "+d.year):""))):"auto chino"; A._copilotOpen=true; copMount(); asBuscar("Tengo un "+veh+". ¿Qué piezas de carrocería son las más solicitadas para este vehículo y cuáles tengo disponibles en mi catálogo o bodega? Dame sugerencias concretas de qué ofrecerle al cliente."); }
