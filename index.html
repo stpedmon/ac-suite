@@ -5259,33 +5259,44 @@ function botFotoDe(fotos,msgMs){
 
 function botBurbuja(m,fotos){
   if(m.direccion==="error"){
-    const det=String(m.texto||"").split("\n")[0].slice(0,120);
-    return `<div style="text-align:center;margin:8px 0"><span class="muted" style="font-size:10.5px;background:#fdeaea;color:#a12b24;padding:4px 9px;border-radius:9px;display:inline-block;max-width:90%">No se pudo enviar · ${esc(det)}</span></div>`;
+    const det=String(m.texto||"").split("\n")[0].replace(/^Error:\s*/,"").slice(0,90);
+    return '<div style="text-align:center;margin:8px 0"><span style="font-size:10.5px;background:#fdeaea;color:#a12b24;padding:4px 9px;border-radius:9px;display:inline-block;max-width:92%">No se pudo enviar · '+esc(det)+'</span></div>';
   }
   const mio=m.direccion==="out";
   const ms=m.created_at?new Date(m.created_at).getTime():0;
   const f=(m.tipo==="image")?botFotoDe(fotos,ms):null;
   let txt=String(m.texto||"");
-  // El analisis de la foto que agrega el bot no es parte del mensaje del cliente
+  // El análisis que el bot agrega a una foto no es parte del mensaje del cliente
   const corte=txt.indexOf("\n[Sistema:");
-  const nota=corte>=0?txt.slice(corte+1).replace(/^\[Sistema:\s*/,"").replace(/\]$/,""):"";
-  if(corte>=0)txt=txt.slice(0,corte);
-  return `<div style="display:flex;margin:6px 0;${mio?'justify-content:flex-end':''}">
-    <div style="max-width:84%;padding:7px 10px;border-radius:12px;font-size:12.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;background:${mio?'#dcf5e4':'var(--subtle)'};color:var(--ink)">
-      ${f?`<img src="${attr(BOT_MEDIA+f.path)}" loading="lazy" style="max-width:220px;width:100%;border-radius:8px;display:block;margin-bottom:5px;cursor:pointer" data-botimg="${attr(BOT_MEDIA+f.path)}"/>`:''}
-      ${txt?esc(txt):(f?'':'<span class="muted">(sin texto)</span>')}
-      ${nota?`<div class="muted" style="font-size:10.5px;margin-top:4px;font-style:italic;line-height:1.4">${esc(nota)}</div>`:''}
-      <div class="muted" style="font-size:9.5px;margin-top:3px;text-align:right">${esc(botFecha(m.created_at))}</div>
-    </div></div>`;
+  let nota="";
+  if(corte>=0){ nota=txt.slice(corte+1).replace(/^\[Sistema:\s*/,"").replace(/\]\s*$/,"").trim(); txt=txt.slice(0,corte); }
+  txt=txt.replace(/^\s+|\s+$/g,"");
+  if(txt==="(foto)"&&f)txt="";
+  if(!txt&&!f&&!nota)return "";           // nada que mostrar: no pintes una burbuja vacía
+  const img=f?'<img src="'+attr(BOT_MEDIA+f.path)+'" loading="lazy" data-botimg="'+attr(BOT_MEDIA+f.path)+'" style="max-width:200px;width:100%;border-radius:8px;display:block;cursor:pointer'+((txt||nota)?';margin-bottom:5px':'')+'"/>':'';
+  const cuerpo=txt?'<div style="white-space:pre-wrap;word-break:break-word">'+esc(txt)+'</div>':'';
+  const sis=nota?'<div style="font-size:10.5px;margin-top:4px;font-style:italic;line-height:1.4;opacity:.72">'+esc(nota)+'</div>':'';
+  const hora='<div style="font-size:9.5px;margin-top:3px;text-align:right;opacity:.55">'+esc(botHora(m.created_at))+'</div>';
+  return '<div style="display:flex;margin:5px 0'+(mio?';justify-content:flex-end':'')+'">'
+    +'<div style="max-width:85%;width:fit-content;min-width:52px;padding:7px 9px;border-radius:12px;font-size:12.5px;line-height:1.45;text-align:left;background:'+(mio?'#dcf5e4':'var(--subtle)')+';color:'+(mio?'#102118':'var(--ink)')+'">'
+    +img+cuerpo+sis+hora+'</div></div>';
 }
-
+function botHora(s){ if(!s)return""; const d=new Date(s); if(isNaN(d))return""; return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+function botDia(s){
+  if(!s)return""; const d=new Date(s); if(isNaN(d))return"";
+  const hoy=new Date(), ayer=new Date(hoy.getTime()-86400000);
+  if(d.toDateString()===hoy.toDateString())return "Hoy";
+  if(d.toDateString()===ayer.toDateString())return "Ayer";
+  return d.toLocaleDateString("es-PA",{day:"2-digit",month:"long",year:d.getFullYear()===hoy.getFullYear()?undefined:"numeric"});
+}
+function botSeparador(t){ return '<div style="text-align:center;margin:12px 0 6px"><span style="font-size:10px;background:var(--subtle);color:var(--muted);padding:3px 10px;border-radius:999px">'+esc(t)+'</span></div>'; }
 function botPintarHilo(){
   const H=A._botHilo; if(!H)return;
   const cont=document.getElementById("botHilo"); if(!cont)return;
   const alFinal=cont.scrollHeight-cont.scrollTop-cont.clientHeight<80;
   const msgs=H.msgs||[];
   cont.innerHTML=(H.hayMas?`<div style="text-align:center;margin:6px 0"><button class="btn btnGhost" style="padding:5px 12px;font-size:11.5px" id="botMas">Ver mensajes anteriores</button></div>`:'')
-    +(msgs.length?msgs.map(m=>botBurbuja(m,H.fotos||[])).join(''):`<div class="muted" style="font-size:12px;text-align:center;padding:24px 0">Sin mensajes en esta conversación.</div>`);
+    +(msgs.length?(()=>{let dia="",out="";msgs.forEach(m=>{const d=botDia(m.created_at);const b=botBurbuja(m,H.fotos||[]);if(!b)return;if(d&&d!==dia){out+=botSeparador(d);dia=d;}out+=b;});return out||`<div class="muted" style="font-size:12px;text-align:center;padding:24px 0">Sin mensajes para mostrar.</div>`;})():`<div class="muted" style="font-size:12px;text-align:center;padding:24px 0">Sin mensajes en esta conversación.</div>`);
   const mas=document.getElementById("botMas"); if(mas)mas.onclick=()=>botHiloCargar(H.phone,true);
   cont.querySelectorAll("[data-botimg]").forEach(i=>{ i.onclick=()=>window.open(i.getAttribute("data-botimg"),"_blank"); });
   if(alFinal||H._primera){ cont.scrollTop=cont.scrollHeight; H._primera=false; }
@@ -5448,7 +5459,8 @@ function waMount(){
       <div class="wa-body" id="botHilo"><div class="muted" style="text-align:center;padding:26px 0;font-size:12px"><span class="spin"></span> Cargando…</div></div>
       <div class="wa-foot">
         <div id="botVentana" class="muted" style="font-size:10px;line-height:1.45"></div>
-        <a class="btn btnGhost" id="waWa" style="width:100%;margin-top:7px;text-align:center;text-decoration:none;padding:7px" target="_blank">Responder por WhatsApp ↗</a>
+        <a class="btn btnGhost" id="waWa" style="width:100%;margin-top:7px;text-align:center;text-decoration:none;padding:7px" target="_blank">Escribirle desde tu WhatsApp ↗</a>
+        <div class="muted" style="font-size:9.5px;margin-top:5px;line-height:1.45">Abre <b>tu</b> WhatsApp: el cliente recibe el mensaje desde tu número, no desde el del bot, y verá dos conversaciones distintas. Responder con el número del bot se habilita al conectar el chip nuevo.</div>
       </div>
     </div></div>`;
     root.querySelector("#waMin").onclick=()=>waMin(true);
