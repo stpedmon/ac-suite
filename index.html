@@ -5210,38 +5210,133 @@ function viewBot(){
   return h;
 }
 
+/* ───────── Hilo de conversación (bandeja tipo WhatsApp) ───────── */
+const BOT_MEDIA=SB_URL+"/storage/v1/object/public/ac-fotos/";
+const BOT_PAGE=60;
+
+function botVentana(c){
+  // Ventana de 24 h de Meta: se cuenta desde el ultimo mensaje ENTRANTE
+  const t=(A._botHilo&&A._botHilo.ultimoIn)||null;
+  if(!t)return{abierta:false,resta:""};
+  const ms=24*3600000-(Date.now()-new Date(t).getTime());
+  if(ms<=0)return{abierta:false,resta:""};
+  const h=Math.floor(ms/3600000), m=Math.floor((ms%3600000)/60000);
+  return{abierta:true,resta:h>0?(h+" h "+m+" min"):(m+" min")};
+}
+
+async function botFotos(phone){
+  try{
+    const {data}=await sb.storage.from("ac-fotos").list("wa_"+phone,{limit:200,sortBy:{column:"name",order:"desc"}});
+    return (data||[]).map(o=>({path:"wa_"+phone+"/"+o.name, t:parseInt(String(o.name).split(".")[0],10)||0}));
+  }catch(e){ return []; }
+}
+function botFotoDe(fotos,msgMs){
+  let best=null,bd=1e15;
+  fotos.forEach(f=>{ const d=Math.abs(f.t-msgMs); if(d<bd){bd=d;best=f;} });
+  return (best&&bd<180000)?best:null;  // hasta 3 min de diferencia
+}
+
+function botBurbuja(m,fotos){
+  if(m.direccion==="error"){
+    const det=String(m.texto||"").split("\n")[0].slice(0,120);
+    return `<div style="text-align:center;margin:8px 0"><span class="muted" style="font-size:10.5px;background:#fdeaea;color:#a12b24;padding:4px 9px;border-radius:9px;display:inline-block;max-width:90%">No se pudo enviar · ${esc(det)}</span></div>`;
+  }
+  const mio=m.direccion==="out";
+  const ms=m.created_at?new Date(m.created_at).getTime():0;
+  const f=(m.tipo==="image")?botFotoDe(fotos,ms):null;
+  let txt=String(m.texto||"");
+  // El analisis de la foto que agrega el bot no es parte del mensaje del cliente
+  const corte=txt.indexOf("\n[Sistema:");
+  const nota=corte>=0?txt.slice(corte+1).replace(/^\[Sistema:\s*/,"").replace(/\]$/,""):"";
+  if(corte>=0)txt=txt.slice(0,corte);
+  return `<div style="display:flex;margin:6px 0;${mio?'justify-content:flex-end':''}">
+    <div style="max-width:84%;padding:7px 10px;border-radius:12px;font-size:12.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;background:${mio?'#dcf5e4':'var(--subtle)'};color:var(--ink)">
+      ${f?`<img src="${attr(BOT_MEDIA+f.path)}" loading="lazy" style="max-width:220px;width:100%;border-radius:8px;display:block;margin-bottom:5px;cursor:pointer" data-botimg="${attr(BOT_MEDIA+f.path)}"/>`:''}
+      ${txt?esc(txt):(f?'':'<span class="muted">(sin texto)</span>')}
+      ${nota?`<div class="muted" style="font-size:10.5px;margin-top:4px;font-style:italic;line-height:1.4">${esc(nota)}</div>`:''}
+      <div class="muted" style="font-size:9.5px;margin-top:3px;text-align:right">${esc(botFecha(m.created_at))}</div>
+    </div></div>`;
+}
+
+function botPintarHilo(){
+  const H=A._botHilo; if(!H)return;
+  const cont=document.getElementById("botHilo"); if(!cont)return;
+  const alFinal=cont.scrollHeight-cont.scrollTop-cont.clientHeight<80;
+  const msgs=H.msgs||[];
+  cont.innerHTML=(H.hayMas?`<div style="text-align:center;margin:6px 0"><button class="btn btnGhost" style="padding:5px 12px;font-size:11.5px" id="botMas">Ver mensajes anteriores</button></div>`:'')
+    +(msgs.length?msgs.map(m=>botBurbuja(m,H.fotos||[])).join(''):`<div class="muted" style="font-size:12px;text-align:center;padding:24px 0">Sin mensajes en esta conversación.</div>`);
+  const mas=document.getElementById("botMas"); if(mas)mas.onclick=()=>botHiloCargar(H.phone,true);
+  cont.querySelectorAll("[data-botimg]").forEach(i=>{ i.onclick=()=>window.open(i.getAttribute("data-botimg"),"_blank"); });
+  if(alFinal||H._primera){ cont.scrollTop=cont.scrollHeight; H._primera=false; }
+  const v=botVentana(); const badge=document.getElementById("botVentana");
+  if(badge)badge.innerHTML=v.abierta
+    ? `<span style="color:#147a45;font-weight:600">Ventana abierta</span> · puedes escribir libre por ${esc(v.resta)}`
+    : `<span style="color:#b45309;font-weight:600">Ventana cerrada</span> · fuera de 24 h solo se puede enviar una plantilla aprobada`;
+}
+
+async function botHiloCargar(phone,mas){
+  const H=A._botHilo; if(!H||H.phone!==phone)return;
+  if(H.cargando)return; H.cargando=true;
+  try{
+    let q=sb.from("ac_wa_log").select("*").eq("phone",phone).order("id",{ascending:false}).limit(BOT_PAGE);
+    if(mas&&H.msgs.length)q=q.lt("id",H.msgs[0].id);
+    const {data}=await q;
+    const lote=(data||[]).slice().reverse();
+    H.hayMas=(data||[]).length===BOT_PAGE;
+    H.msgs=mas?lote.concat(H.msgs):lote;
+    const ins=H.msgs.filter(m=>m.direccion==="in");
+    if(ins.length)H.ultimoIn=ins[ins.length-1].created_at;
+    if(!H.fotos)H.fotos=await botFotos(phone);
+  }catch(e){ H.msgs=H.msgs||[]; }
+  H.cargando=false; botPintarHilo();
+}
+
 function botChatSheet(phone){
   const c=(A._botChats||[]).find(x=>String(x.phone)===String(phone)); if(!c)return;
-  const hist=Array.isArray(c.historial)?c.historial:[];
-  const dt=c.datos||{}; const p=botPausado(c);
+  const dt=c.datos||{}, p=botPausado(c);
   const veh=[dt.marca,dt.modelo,dt.anio].filter(Boolean).join(" ");
-  const burb=hist.map(m=>{
-    const mio=m.role==="assistant";
-    return `<div style="display:flex;margin:6px 0;${mio?'justify-content:flex-end':''}">
-      <div style="max-width:82%;padding:8px 11px;border-radius:12px;font-size:12.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;background:${mio?'#dcf5e4':'var(--subtle)'};color:var(--ink)">${esc(String(m.content||''))}<div class="muted" style="font-size:9.5px;margin-top:3px;text-align:right">${m.t?esc(botFecha(new Date(m.t).toISOString())):''}</div></div>
-    </div>`;}).join('')||`<div class="muted" style="font-size:12px;text-align:center;padding:20px 0">Sin mensajes guardados en esta conversación.</div>`;
+  A._botHilo={phone:String(phone),msgs:[],hayMas:false,fotos:null,ultimoIn:null,_primera:true,cargando:false};
   openSheet(`
     <div class="row"><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(dt.nombre||c.nombre||botTel(c.phone))}</b><div class="muted" style="font-size:11.5px">${esc(botTel(c.phone))}${veh?' · '+esc(veh):''}</div></div><button data-close style="margin-left:auto;border:none;background:none;font-size:20px;cursor:pointer">✕</button></div>
-    ${(dt.pieza||dt.correo||dt.vin)?`<div class="card" style="padding:10px;margin-top:10px;background:var(--subtle)">
-      ${dt.pieza?`<div style="font-size:12px"><b>Pieza:</b> ${esc(dt.pieza)}</div>`:''}
-      ${dt.correo?`<div style="font-size:12px"><b>Correo:</b> ${esc(dt.correo)}</div>`:''}
-      ${dt.vin?`<div style="font-size:12px"><b>VIN:</b> ${esc(dt.vin)}</div>`:''}
+    ${(dt.pieza||dt.correo||dt.vin)?`<div class="card" style="padding:9px 11px;margin-top:9px;background:var(--subtle);font-size:12px;line-height:1.5">
+      ${dt.pieza?`<div><b>Pieza:</b> ${esc(dt.pieza)}</div>`:''}
+      ${dt.correo?`<div><b>Correo:</b> ${esc(dt.correo)}</div>`:''}
+      ${dt.vin?`<div><b>VIN:</b> ${esc(dt.vin)}</div>`:''}
     </div>`:''}
-    <div style="margin-top:10px;max-height:52vh;overflow-y:auto;padding:4px 2px;border:1px solid var(--line);border-radius:10px">${burb}</div>
-    <div class="card" style="padding:10px;margin-top:10px;background:var(--subtle)">
-      <div style="font-size:11.5px;line-height:1.5">${p?`El bot está <b>pausado</b> en este chat hasta ${esc(botFecha(c.pausado_hasta))}.`:`El bot está <b>activo</b> y responde automáticamente.`} Pausa el bot antes de contestar tú, para que no escriba encima.</div>
+    <div id="botHilo" style="margin-top:9px;height:50vh;overflow-y:auto;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--bg,#fff)">
+      <div class="muted" style="text-align:center;padding:24px 0;font-size:12px"><span class="spin"></span> Cargando conversación…</div>
     </div>
-    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+    <div id="botVentana" class="muted" style="font-size:10.5px;margin-top:7px;line-height:1.5"></div>
+    <div class="muted" style="font-size:10.5px;margin-top:3px;line-height:1.5">${p?`Bot <b>pausado</b> hasta ${esc(botFecha(c.pausado_hasta))}.`:`Bot <b>activo</b>: responde solo.`} Pausa antes de contestar tú.</div>
+    <div class="row" style="gap:8px;margin-top:9px;flex-wrap:wrap">
       ${p?`<button class="btn btnGreen" style="flex:1;min-width:140px" data-botresume="${attr(c.phone)}">Reanudar bot</button>`
-         :`<button class="btn btnDark" style="flex:1;min-width:140px" data-botpause="${attr(c.phone)}">Pausar bot 24 h</button>`}
-      <a class="btn btnGhost" style="flex:1;min-width:140px;text-align:center;text-decoration:none" href="https://wa.me/${attr(String(c.phone).replace(/\\D/g,''))}" target="_blank">Escribirle por WhatsApp ↗</a>
+         :`<button class="btn btnDark" style="flex:1;min-width:140px" data-botpause="${attr(c.phone)}">Pausar bot</button>`}
+      <a class="btn btnGhost" style="flex:1;min-width:140px;text-align:center;text-decoration:none" href="https://wa.me/${attr(String(c.phone).replace(/\D/g,''))}" target="_blank">Responder por WhatsApp ↗</a>
     </div>
-    <div class="muted" style="font-size:10.5px;margin-top:8px;line-height:1.5">Por ahora respondes desde tu propio WhatsApp. Escribir desde aquí, con el número del bot, se habilita cuando el número definitivo esté conectado.</div>
   `,(root,close)=>{
     const pa=root.querySelector("[data-botpause]"), re=root.querySelector("[data-botresume]");
-    if(pa)pa.onclick=()=>{close();botPausar(pa.getAttribute("data-botpause"),true);};
-    if(re)re.onclick=()=>{close();botPausar(re.getAttribute("data-botresume"),false);};
+    if(pa)pa.onclick=()=>{botCanal(null);close();botPausar(pa.getAttribute("data-botpause"),true);};
+    if(re)re.onclick=()=>{botCanal(null);close();botPausar(re.getAttribute("data-botresume"),false);};
+    botHiloCargar(String(phone),false);
+    botCanal(String(phone));
+    const ov=root.parentNode; if(ov){ const prev=ov.onclick; ov.onclick=e=>{ botCanal(null); if(prev)prev(e); }; }
+    root.querySelectorAll("[data-close]").forEach(b=>{ const prev=b.onclick; b.onclick=e=>{ botCanal(null); if(prev)prev(e); }; });
   });
+}
+
+function botCanal(phone){
+  try{ if(A._botCh){ sb.removeChannel(A._botCh); A._botCh=null; } }catch(e){}
+  if(!phone)return;
+  try{
+    A._botCh=sb.channel("wa-"+phone)
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"ac_wa_log",filter:"phone=eq."+phone},async payload=>{
+        const H=A._botHilo; if(!H||H.phone!==phone)return;
+        const m=payload.new; if(!m||H.msgs.some(x=>x.id===m.id))return;
+        H.msgs.push(m);
+        if(m.direccion==="in"){ H.ultimoIn=m.created_at; if(m.tipo==="image")H.fotos=await botFotos(phone); }
+        botPintarHilo();
+      }).subscribe();
+  }catch(e){}
 }
 
 async function botPausar(phone,on){
