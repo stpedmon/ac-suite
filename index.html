@@ -525,10 +525,10 @@ const IPATH={
   send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>',
   archive:'<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>'
 };
-const NAV=[["inicio","home","Inicio"],["cotizaciones","columns","CRM"],["recotizador","tag","Cotizador"],["inventario","package","Inventario"],["bodega","archive","Bodega"],["recibos","receipt","Recibos"],["seguimiento","truck","Seguimiento"],["reclamos","alert","Reclamos"],["talleres","wrench","Talleres"],["clientes","users","Clientes"],["comunicados","send","Comunicados"],["documentos","folder","Documentos"],["fiscal","calendar","Fiscal"],["vin","car","VIN"]];
+const NAV=[["inicio","home","Inicio"],["cotizaciones","columns","CRM"],["recotizador","tag","Cotizador"],["inventario","package","Inventario"],["bodega","archive","Bodega"],["recibos","receipt","Recibos"],["seguimiento","truck","Seguimiento"],["reclamos","alert","Reclamos"],["talleres","wrench","Talleres"],["clientes","users","Clientes"],["comunicados","send","Comunicados"],["documentos","folder","Documentos"],["fiscal","calendar","Fiscal"],["vin","car","VIN"],["bot","chat","Bot WA"]];
 const NAV_PRIM=["inicio","catalogo","cotizaciones","inventario"];
 // Navegación 2.0: secciones fijas en el sidebar de escritorio + 4 ítems en la barra inferior del móvil
-const NAVGROUPS=[["",["inicio"]],["Ventas",["cotizaciones","recotizador","seguimiento","clientes"]],["Operaciones",["inventario","bodega"]],["Finanzas",["recibos","fiscal"]],["Servicio",["talleres","reclamos"]],["Gestión",["documentos","comunicados","vin"]]];
+const NAVGROUPS=[["",["inicio"]],["Ventas",["cotizaciones","recotizador","seguimiento","clientes"]],["Operaciones",["inventario","bodega"]],["Finanzas",["recibos","fiscal"]],["Servicio",["talleres","reclamos"]],["Gestión",["documentos","comunicados","vin","bot"]]];
 const NAV_MOBILE_PRIM=["inicio","recotizador","seguimiento","recibos"];
 const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IPATH[n]||''}</svg>`;
 const WA_SVG='<svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15" style="vertical-align:-2px"><path d="M17.6 6.32A7.85 7.85 0 0 0 12 4a7.94 7.94 0 0 0-6.9 11.9L4 20l4.2-1.1A7.9 7.9 0 0 0 12 20a7.94 7.94 0 0 0 5.6-13.68zM12 18.5a6.6 6.6 0 0 1-3.36-.92l-.24-.14-2.49.65.67-2.43-.16-.25A6.56 6.56 0 1 1 12 18.5zm3.6-4.9c-.2-.1-1.17-.58-1.35-.64s-.31-.1-.44.1-.5.63-.62.76-.23.15-.43.05a5.4 5.4 0 0 1-1.59-.98 6 6 0 0 1-1.1-1.37c-.11-.2 0-.3.09-.4l.3-.35c.1-.12.13-.2.2-.34a.37.37 0 0 0 0-.35c0-.1-.44-1.06-.6-1.45s-.32-.33-.44-.34h-.38a.72.72 0 0 0-.52.24 2.18 2.18 0 0 0-.68 1.62 3.78 3.78 0 0 0 .8 2 8.7 8.7 0 0 0 3.33 2.94c.46.2.83.32 1.11.41a2.67 2.67 0 0 0 1.23.08 2 2 0 0 0 1.31-.92 1.63 1.63 0 0 0 .11-.92c-.05-.09-.18-.14-.38-.24z"/></svg>';
@@ -622,7 +622,7 @@ function acPend(){
   const recibos=(A.recibos||[]).filter(r=>((r.correo||'').trim())&&!r.enviado).length;
   return {seguimiento:seg, recibos:recibos};
 }
-const UI_VIEWS=new Set(["inicio","catalogo","cotizaciones","inventario","bodega","recibos","seguimiento","reclamos","comunicados","recotizador","ventas","talleres","clientes","documentos","fiscal"]);
+const UI_VIEWS=new Set(["inicio","catalogo","cotizaciones","inventario","bodega","recibos","seguimiento","reclamos","comunicados","recotizador","ventas","talleres","clientes","documentos","fiscal","bot"]);
 function saveUI(){ try{ localStorage.setItem("ac_ui", JSON.stringify({ v:A.view, invf:A.inv.f, vf:A.vf, tf:A.tf, cf:A.cf, df:A.df, of:A.of, kf:A.kf, bf:A.bf })); }catch(e){} }
 function restoreUI(){ try{ const u=JSON.parse(localStorage.getItem("ac_ui")||"null"); if(!u)return; if(u.v&&UI_VIEWS.has(u.v))A.view=u.v; const asg=(dst,src)=>{ if(src&&dst)Object.keys(dst).forEach(k=>{ if(src[k]!==undefined)dst[k]=src[k]; }); }; asg(A.inv.f,u.invf); asg(A.vf,u.vf); asg(A.tf,u.tf); asg(A.cf,u.cf); asg(A.df,u.df); asg(A.of,u.of); asg(A.kf,u.kf); asg(A.bf,u.bf); }catch(e){} }
 function render(){
@@ -644,6 +644,7 @@ function render(){
   else if(A.view==="documentos") body=viewDocumentos();
   else if(A.view==="fiscal") body=viewFiscal();
   else if(A.view==="vin") body=viewVin();
+  else if(A.view==="bot") body=viewBot();
   const barLbl=v=>v==="inventario"?"Inv.":(v==="documentos"?"Docs":null);
   const ORD=orderedNav(); const PRIM=ORD.slice(0,4).map(x=>x[0]); const PEND=acPend();
   const nbadge=n=>n>0?`<span class="nbadge">${n>99?'99+':n}</span>`:'';
@@ -680,6 +681,7 @@ function render(){
   saveUI();
   if(animate){ A._lastView=A.view; requestAnimationFrame(animateCounts); }
   if(A.view==="inicio") mcMount();
+  if(A.view==="bot" && A._botChats===undefined && !A._botLoading) botLoad();
   if(A.view==="documentos" && A.docUso===undefined && !A._uso) refreshDocUso();
   if(A.view==="recibos" && !A.rc && A._rcList===undefined && !A._rcLoadingList && r2On()){ A._rcList=null; rcRecientes(A._rcQ||""); }
   if(A.view==="recotizador" && !A._rqDet && A._rqList===undefined && !A._rqLoading && r2On()){ A._rqList=null; rqLista(); }
@@ -5112,6 +5114,200 @@ function openSheet(html,setup,opts){
   if(setup)setup(root,close);
 }
 
+/* ───────── Bot de WhatsApp ───────── */
+const BOT_TABS=[["chats","Chats"],["leads","Leads"],["config","Configuración"]];
+function botFecha(s){ if(!s)return""; const d=new Date(s); if(isNaN(d))return""; const hoy=new Date(); const mismo=d.toDateString()===hoy.toDateString();
+  const hh=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  if(mismo)return hh;
+  const ayer=new Date(hoy.getTime()-86400000); if(d.toDateString()===ayer.toDateString())return "Ayer "+hh;
+  return d.toLocaleDateString("es-PA",{day:"2-digit",month:"short"})+" "+hh; }
+function botPausado(c){ return c&&c.pausado_hasta&&new Date(c.pausado_hasta).getTime()>Date.now(); }
+function botTel(p){ const s=String(p||"").replace(/\D/g,""); if(s.length===11&&s.startsWith("507"))return "+507 "+s.slice(3,7)+"-"+s.slice(7); return "+"+s; }
+function botUltimo(c){ const h=Array.isArray(c.historial)?c.historial:[]; if(!h.length)return""; const m=h[h.length-1]; return (m.role==="assistant"?"· ":"")+String(m.content||"").replace(/\s+/g," ").slice(0,90); }
+
+async function botLoad(){
+  if(A._botLoading)return; A._botLoading=true;
+  try{
+    const [c,l,k]=await Promise.all([
+      sb.from("ac_wa_chats").select("*").order("ultimo_msg_at",{ascending:false}).limit(300),
+      sb.from("ac_wa_leads").select("*").order("id",{ascending:false}).limit(300),
+      sb.from("ac_kv").select("k,v")
+    ]);
+    A._botChats=(c&&c.data)||[]; A._botLeads=(l&&l.data)||[];
+    A._botCfg={}; (((k&&k.data)||[])).forEach(r=>{A._botCfg[r.k]=r.v;});
+  }catch(e){ A._botChats=A._botChats||[]; A._botLeads=A._botLeads||[]; A._botCfg=A._botCfg||{}; }
+  A._botLoading=false; render();
+}
+
+function viewBot(){
+  const tab=A._botTab||"chats";
+  const chats=A._botChats||[], leads=A._botLeads||[];
+  let h=`<div class="h1">Bot de WhatsApp</div>`;
+  if(A._botChats===undefined){ h+=`<div class="muted" style="padding:30px 0;text-align:center"><span class="spin"></span> Cargando conversaciones…</div>`; return h; }
+
+  const d7=Date.now()-7*86400000;
+  const act7=chats.filter(c=>c.ultimo_msg_at&&new Date(c.ultimo_msg_at).getTime()>d7).length;
+  const pau=chats.filter(botPausado).length;
+  const sinAt=leads.filter(l=>!l.atendido).length;
+  h+=`<div class="row" style="gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px">
+    <div class="card" style="min-width:110px;text-align:center;padding:12px"><div class="num" style="font-size:20px;font-weight:800;color:#2f6d8c">${chats.length}</div><div class="muted" style="font-size:11px">Conversaciones</div></div>
+    <div class="card" style="min-width:110px;text-align:center;padding:12px"><div class="num" style="font-size:20px;font-weight:800;color:#147a45">${act7}</div><div class="muted" style="font-size:11px">Activas 7 días</div></div>
+    <div class="card" style="min-width:110px;text-align:center;padding:12px"><div class="num" style="font-size:20px;font-weight:800;color:${sinAt?'#c2410c':'#667085'}">${sinAt}</div><div class="muted" style="font-size:11px">Leads sin atender</div></div>
+    <div class="card" style="min-width:110px;text-align:center;padding:12px"><div class="num" style="font-size:20px;font-weight:800;color:${pau?'#b45309':'#667085'}">${pau}</div><div class="muted" style="font-size:11px">Bot pausado</div></div>
+  </div>`;
+
+  h+=`<div class="row" style="gap:6px;margin-bottom:14px;flex-wrap:wrap">`+BOT_TABS.map(t=>`<button class="btn ${tab===t[0]?'btnDark':'btnGhost'}" style="padding:7px 14px" data-act="bottab:${t[0]}">${esc(t[1])}${t[0]==='leads'&&sinAt?` (${sinAt})`:''}</button>`).join('')+`<button class="btn btnGhost" style="padding:7px 14px;margin-left:auto" data-act="botreload">↻ Actualizar</button></div>`;
+
+  if(tab==="chats"){
+    if(!chats.length) return h+emptyState("chat","Sin conversaciones todavía","Cuando un cliente escriba al número del bot, la conversación aparecerá aquí.");
+    h+=`<div class="listgrid">`+chats.map(c=>{
+      const p=botPausado(c), n=(Array.isArray(c.historial)?c.historial.length:0);
+      const dt=c.datos||{}; const veh=[dt.marca,dt.modelo,dt.anio].filter(Boolean).join(" ");
+      return `<div class="card" data-act="botchat:${encodeURIComponent(c.phone)}" style="cursor:pointer;border-left:4px solid ${p?'#b45309':'#147a45'}">
+        <div class="row" style="gap:8px;align-items:flex-start"><div style="flex:1;min-width:0">
+          <b style="font-size:14px">${esc(dt.nombre||c.nombre||botTel(c.phone))}</b>
+          <div class="muted" style="font-size:11.5px">${esc(botTel(c.phone))}${veh?' · '+esc(veh):''}</div>
+        </div>${p?softBadge('#b45309','Bot pausado'):softBadge('#147a45','Bot activo')}</div>
+        ${n?`<div class="muted" style="font-size:11.5px;margin-top:5px;line-height:1.4">${esc(botUltimo(c))}</div>`:''}
+        <div class="muted" style="font-size:10.5px;margin-top:6px">${esc(botFecha(c.ultimo_msg_at))} · ${n} mensaje${n===1?'':'s'}${dt.pieza?' · '+esc(String(dt.pieza).slice(0,40)):''}</div>
+      </div>`;}).join('')+`</div>`;
+    return h;
+  }
+
+  if(tab==="leads"){
+    if(!leads.length) return h+emptyState("inbox","Sin leads todavía","Cuando alguien pida una cotización formal por WhatsApp, el lead aparecerá aquí.");
+    h+=`<div class="listgrid">`+leads.map(l=>{
+      const veh=[l.marca,l.modelo,l.anio].filter(Boolean).join(" ");
+      return `<div class="card" data-act="botlead:${l.id}" style="cursor:pointer;border-left:4px solid ${l.atendido?'#147a45':'#c2410c'}">
+        <div class="row" style="gap:8px;align-items:flex-start"><div style="flex:1;min-width:0">
+          <b style="font-size:14px">${esc(l.nombre||botTel(l.phone))}</b>
+          <div class="muted" style="font-size:11.5px">${esc(botTel(l.phone))}${l.correo?' · '+esc(l.correo):''}</div>
+        </div>${l.atendido?softBadge('#147a45','Atendido'):softBadge('#c2410c','Pendiente')}</div>
+        ${veh||l.pieza?`<div class="muted" style="font-size:11.5px;margin-top:5px;line-height:1.4">${esc([veh,l.pieza].filter(Boolean).join(" · "))}</div>`:''}
+        <div class="muted" style="font-size:10.5px;margin-top:6px">${esc(botFecha(l.created_at))}${l.cotizacion?' · Cotización '+esc(l.cotizacion):''}${l.vin?' · VIN '+esc(l.vin):''}</div>
+      </div>`;}).join('')+`</div>`;
+    return h;
+  }
+
+  const cfg=A._botCfg||{};
+  h+=`<div class="card" style="padding:14px">
+    <b style="font-size:13px">Mensaje de bienvenida</b>
+    <div class="muted" style="font-size:11.5px;margin:4px 0 8px">Lo primero que recibe alguien que saluda por primera vez.</div>
+    <textarea id="botBienv" rows="4" style="width:100%">${esc(cfg.bot_bienvenida||'')}</textarea>
+  </div>
+  <div class="card" style="padding:14px;margin-top:12px">
+    <b style="font-size:13px">Conocimiento del bot</b>
+    <div class="muted" style="font-size:11.5px;margin:4px 0 8px">Glosario de piezas, modelos, datos del negocio, métodos de pago y reglas de cotización. Es lo que el bot sabe.</div>
+    <textarea id="botConoc" rows="16" style="width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">${esc(cfg.bot_conocimiento||'')}</textarea>
+    <div class="muted" style="font-size:10.5px;margin-top:6px">${(cfg.bot_conocimiento||'').length.toLocaleString('en-US')} caracteres</div>
+  </div>
+  <div class="card" style="padding:14px;margin-top:12px">
+    <b style="font-size:13px">Pausa al pedir asesor</b>
+    <div class="muted" style="font-size:11.5px;margin:4px 0 8px">Horas que el bot se queda callado en un chat cuando el cliente pide hablar con una persona.</div>
+    <input id="botPausaH" type="number" min="1" max="168" value="${attr(cfg.bot_pausa_humano_h||'24')}" style="max-width:120px"/>
+  </div>
+  <div class="row" style="gap:8px;margin-top:14px"><button class="btn btnGreen" data-act="botcfgsave">Guardar cambios</button></div>`;
+  return h;
+}
+
+function botChatSheet(phone){
+  const c=(A._botChats||[]).find(x=>String(x.phone)===String(phone)); if(!c)return;
+  const hist=Array.isArray(c.historial)?c.historial:[];
+  const dt=c.datos||{}; const p=botPausado(c);
+  const veh=[dt.marca,dt.modelo,dt.anio].filter(Boolean).join(" ");
+  const burb=hist.map(m=>{
+    const mio=m.role==="assistant";
+    return `<div style="display:flex;margin:6px 0;${mio?'justify-content:flex-end':''}">
+      <div style="max-width:82%;padding:8px 11px;border-radius:12px;font-size:12.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;background:${mio?'#dcf5e4':'var(--subtle)'};color:var(--ink)">${esc(String(m.content||''))}<div class="muted" style="font-size:9.5px;margin-top:3px;text-align:right">${m.t?esc(botFecha(new Date(m.t).toISOString())):''}</div></div>
+    </div>`;}).join('')||`<div class="muted" style="font-size:12px;text-align:center;padding:20px 0">Sin mensajes guardados en esta conversación.</div>`;
+  openSheet(`
+    <div class="row"><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(dt.nombre||c.nombre||botTel(c.phone))}</b><div class="muted" style="font-size:11.5px">${esc(botTel(c.phone))}${veh?' · '+esc(veh):''}</div></div><button data-close style="margin-left:auto;border:none;background:none;font-size:20px;cursor:pointer">✕</button></div>
+    ${(dt.pieza||dt.correo||dt.vin)?`<div class="card" style="padding:10px;margin-top:10px;background:var(--subtle)">
+      ${dt.pieza?`<div style="font-size:12px"><b>Pieza:</b> ${esc(dt.pieza)}</div>`:''}
+      ${dt.correo?`<div style="font-size:12px"><b>Correo:</b> ${esc(dt.correo)}</div>`:''}
+      ${dt.vin?`<div style="font-size:12px"><b>VIN:</b> ${esc(dt.vin)}</div>`:''}
+    </div>`:''}
+    <div style="margin-top:10px;max-height:52vh;overflow-y:auto;padding:4px 2px;border:1px solid var(--line);border-radius:10px">${burb}</div>
+    <div class="card" style="padding:10px;margin-top:10px;background:var(--subtle)">
+      <div style="font-size:11.5px;line-height:1.5">${p?`El bot está <b>pausado</b> en este chat hasta ${esc(botFecha(c.pausado_hasta))}.`:`El bot está <b>activo</b> y responde automáticamente.`} Pausa el bot antes de contestar tú, para que no escriba encima.</div>
+    </div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+      ${p?`<button class="btn btnGreen" style="flex:1;min-width:140px" data-botresume="${attr(c.phone)}">Reanudar bot</button>`
+         :`<button class="btn btnDark" style="flex:1;min-width:140px" data-botpause="${attr(c.phone)}">Pausar bot 24 h</button>`}
+      <a class="btn btnGhost" style="flex:1;min-width:140px;text-align:center;text-decoration:none" href="https://wa.me/${attr(String(c.phone).replace(/\\D/g,''))}" target="_blank">Escribirle por WhatsApp ↗</a>
+    </div>
+    <div class="muted" style="font-size:10.5px;margin-top:8px;line-height:1.5">Por ahora respondes desde tu propio WhatsApp. Escribir desde aquí, con el número del bot, se habilita cuando el número definitivo esté conectado.</div>
+  `,(root,close)=>{
+    const pa=root.querySelector("[data-botpause]"), re=root.querySelector("[data-botresume]");
+    if(pa)pa.onclick=()=>{close();botPausar(pa.getAttribute("data-botpause"),true);};
+    if(re)re.onclick=()=>{close();botPausar(re.getAttribute("data-botresume"),false);};
+  });
+}
+
+async function botPausar(phone,on){
+  const horas=parseInt((A._botCfg||{}).bot_pausa_humano_h||"24",10)||24;
+  const val=on?new Date(Date.now()+horas*3600000).toISOString():null;
+  const c=(A._botChats||[]).find(x=>String(x.phone)===String(phone)); if(c)c.pausado_hasta=val;
+  render();
+  try{ await sb.from("ac_wa_chats").update({pausado_hasta:val}).eq("phone",phone);
+    toast(on?"⏸ Bot pausado "+horas+" h en este chat":"▶ Bot reanudado");
+    logAccion(on?"Pausar bot":"Reanudar bot","Bot WhatsApp",String(phone));
+  }catch(e){ toast("No se pudo guardar el cambio"); }
+}
+
+function botLeadSheet(id){
+  const l=(A._botLeads||[]).find(x=>x.id===+id); if(!l)return;
+  const veh=[l.marca,l.modelo,l.anio].filter(Boolean).join(" ");
+  const fotos=Array.isArray(l.fotos)?l.fotos:[];
+  openSheet(`
+    <div class="row"><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(l.nombre||botTel(l.phone))}</b><div class="muted" style="font-size:11.5px">${esc(botTel(l.phone))}${l.correo?' · '+esc(l.correo):''}</div></div><button data-close style="margin-left:auto;border:none;background:none;font-size:20px;cursor:pointer">✕</button></div>
+    <div class="card" style="padding:12px;margin-top:10px;background:var(--subtle);font-size:12.5px;line-height:1.6">
+      ${veh?`<div><b>Vehículo:</b> ${esc(veh)}</div>`:''}
+      ${l.pieza?`<div><b>Pieza:</b> ${esc(l.pieza)}</div>`:''}
+      ${l.vin?`<div><b>VIN:</b> ${esc(l.vin)}</div>`:''}
+      ${l.motivo?`<div><b>Motivo:</b> ${esc(l.motivo)}</div>`:''}
+      ${l.cotizacion?`<div><b>Cotización:</b> ${esc(l.cotizacion)}</div>`:''}
+      <div class="muted" style="margin-top:4px">${esc(botFecha(l.created_at))}</div>
+    </div>
+    ${l.resumen?`<div class="card" style="padding:12px;margin-top:10px"><b style="font-size:12.5px">Resumen</b><div class="muted" style="font-size:12px;margin-top:4px;line-height:1.5;white-space:pre-wrap">${esc(l.resumen)}</div></div>`:''}
+    ${fotos.length?`<div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${fotos.map(f=>`<span class="muted" style="font-size:11px;background:var(--subtle);padding:4px 8px;border-radius:6px">${esc(String(f).split('/').pop())}</span>`).join('')}</div>`:''}
+    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn ${l.atendido?'btnGhost':'btnGreen'}" style="flex:1;min-width:150px" data-leadtog="${l.id}">${l.atendido?'Marcar pendiente':'Marcar atendido'}</button>
+      <button class="btn btnGhost" style="flex:1;min-width:150px" data-act="botchat:${encodeURIComponent(l.phone||'')}">Ver conversación</button>
+    </div>
+  `,(root,close)=>{
+    const b=root.querySelector("[data-leadtog]");
+    if(b)b.onclick=()=>{close();botLeadToggle(+b.getAttribute("data-leadtog"));};
+  });
+}
+
+async function botLeadToggle(id){
+  const l=(A._botLeads||[]).find(x=>x.id===+id); if(!l)return;
+  const v=!l.atendido; l.atendido=v;
+  render();
+  try{ await sb.from("ac_wa_leads").update({atendido:v}).eq("id",id);
+    toast(v?"✓ Lead marcado como atendido":"Lead marcado como pendiente");
+    logAccion(v?"Lead atendido":"Lead pendiente","Bot WhatsApp",String(l.phone||id));
+  }catch(e){ toast("No se pudo guardar el cambio"); }
+}
+
+async function botCfgSave(){
+  const g=id=>{const e=document.getElementById(id);return e?e.value:null;};
+  const bien=g("botBienv"), con=g("botConoc"), ph=g("botPausaH");
+  const filas=[];
+  if(bien!==null)filas.push({k:"bot_bienvenida",v:bien});
+  if(con!==null)filas.push({k:"bot_conocimiento",v:con});
+  if(ph!==null)filas.push({k:"bot_pausa_humano_h",v:String(parseInt(ph,10)||24)});
+  if(!filas.length)return;
+  try{
+    const {error}=await sb.from("ac_kv").upsert(filas,{onConflict:"k"});
+    if(error)throw new Error(error.message);
+    filas.forEach(f=>{A._botCfg[f.k]=f.v;});
+    toast("✓ Configuración del bot guardada");
+    logAccion("Editar configuración","Bot WhatsApp",filas.map(f=>f.k).join(", "));
+  }catch(e){ alert("No se pudo guardar: "+(e.message||e)); }
+}
+
 /* ═══ event delegation ═══ */
 function bindStatic(){}
 document.addEventListener("click",e=>{
@@ -5129,6 +5325,11 @@ document.addEventListener("click",e=>{
   else if(c==="provgestion")provGestion();
   else if(c==="provnuevo")provCrearModal();
   else if(c==="vin"){vinModal();}
+  else if(c==="bottab"){A._botTab=p[1];render();}
+  else if(c==="botreload"){A._botChats=undefined;render();}
+  else if(c==="botchat"){botChatSheet(decodeURIComponent(p[1]||""));}
+  else if(c==="botlead"){botLeadSheet(p[1]);}
+  else if(c==="botcfgsave"){botCfgSave();}
   else if(c==="vinai"){ const d=A._vinLast; const veh=d?(d.model?(d.model+(d.year?(" "+d.year):"")):((d.brand||"auto chino")+(d.year?(" "+d.year):""))):"auto chino"; A._copilotOpen=true; copMount(); asBuscar("Tengo un "+veh+". ¿Qué piezas de carrocería son las más solicitadas para este vehículo y cuáles tengo disponibles en mi catálogo o bodega? Dame sugerencias concretas de qué ofrecerle al cliente."); }
   else if(c==="more")moreMenu();
   else if(c==="fstoggle"){A._fullscreen=!A._fullscreen;try{localStorage.setItem("ac_fs",A._fullscreen?"1":"0");}catch(e){}render();}
