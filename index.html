@@ -454,15 +454,19 @@
 .wa-vacia{align-items:center;justify-content:center}
 .wa-volver{font-size:17px!important}
 @media(min-width:900px){
-  .wa-split{grid-template-columns:330px 1fr;align-items:stretch;height:calc(100vh - 250px);min-height:470px}
+  .wrap.wrapfull{max-width:none;padding-left:26px;padding-right:26px}
+  .wa-split{grid-template-columns:340px 1fr;align-items:stretch;height:calc(100vh - 232px);min-height:470px}
   .wa-split.solo{grid-template-columns:1fr}
   .wa-lista{overflow-y:auto}
   .wa-conv{min-height:0}
   .wa-volver{display:none}
 }
+@media(min-width:1500px){ .wa-split{grid-template-columns:380px 1fr} }
 @media(max-width:899px){
   .wa-conv{height:calc(100vh - 290px);min-height:360px}
 }
+.wa-body a{text-decoration:underline}
+.wa-conv .wa-body{padding:10px 14px}
 .wa-dock{position:fixed;z-index:52;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom))}
 .wa-panel{display:flex;flex-direction:column;height:56vh;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 12px 40px rgba(16,18,23,.28);animation:waUp .26s cubic-bezier(.2,.7,.2,1) both}
 @keyframes waUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -717,7 +721,7 @@ function render(){
     </div>
   </header>
   <button data-act="fstoggle" title="${A._fullscreen?'Mostrar módulos':'Ocultar módulos'}" class="navtgl-float"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/>${A._fullscreen?'':'<rect x="3" y="3" width="6" height="18" rx="2" fill="currentColor" stroke="none" opacity="0.5"/>'}</svg></button>
-  <div class="wrap${animate?' anim-in':''}">${body}</div>
+  <div class="wrap${animate?' anim-in':''}${A.view==="bot"?' wrapfull':''}">${body}</div>
   <div class="nav">${navHTML}<button class="moreonly ${!NAV_MOBILE_PRIM.includes(A.view)?'on':''}" data-act="more"><span class="ni">${icon('more')}${nbadge(moreBadge)}</span>Más</button></div>`;
   bindStatic();
   document.getElementById("app").classList.toggle("fs",!!A._fullscreen);
@@ -5285,12 +5289,21 @@ function botBurbuja(m,fotos){
   if(txt==="(foto)"&&f)txt="";
   if(!txt&&!f&&!nota)return "";           // nada que mostrar: no pintes una burbuja vacía
   const img=f?'<img src="'+attr(BOT_MEDIA+f.path)+'" loading="lazy" data-botimg="'+attr(BOT_MEDIA+f.path)+'" style="max-width:200px;width:100%;border-radius:8px;display:block;cursor:pointer'+((txt||nota)?';margin-bottom:5px':'')+'"/>':'';
-  const cuerpo=txt?'<div style="white-space:pre-wrap;word-break:break-word">'+esc(txt)+'</div>':'';
+  const cuerpo=txt?'<div style="white-space:pre-wrap;word-break:break-word">'+botFmt(txt)+'</div>':'';
   const sis=nota?'<div style="font-size:10.5px;margin-top:4px;font-style:italic;line-height:1.4;opacity:.72">'+esc(nota)+'</div>':'';
   const hora='<div style="font-size:9.5px;margin-top:3px;text-align:right;opacity:.55">'+esc(botHora(m.created_at))+'</div>';
   return '<div style="display:flex;margin:5px 0'+(mio?';justify-content:flex-end':'')+'">'
-    +'<div style="max-width:85%;width:fit-content;min-width:52px;padding:7px 9px;border-radius:12px;font-size:12.5px;line-height:1.45;text-align:left;background:'+(mio?'#dcf5e4':'var(--subtle)')+';color:'+(mio?'#102118':'var(--ink)')+'">'
+    +'<div style="max-width:min(85%,560px);width:fit-content;min-width:52px;padding:7px 9px;border-radius:12px;font-size:12.5px;line-height:1.45;text-align:left;background:'+(mio?'#dcf5e4':'var(--subtle)')+';color:'+(mio?'#102118':'var(--ink)')+'">'
     +img+cuerpo+sis+hora+'</div></div>';
+}
+function botFmt(t){
+  let h=esc(String(t||""));
+  h=h.replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>");
+  h=h.replace(/(^|[\s(¡¿"'])\*([^*\n]+)\*(?=[\s).,;:!?"']|$)/g,"$1<b>$2</b>");
+  h=h.replace(/(^|[\s(¡¿"'])_([^_\n]+)_(?=[\s).,;:!?"']|$)/g,"$1<i>$2</i>");
+  h=h.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:inherit">$1</a>');
+  h=h.replace(/(^|[\s(>])((?:www\.|asiacarroceria\.)[a-z0-9.\/_-]+)/gi,'$1<a href="https://$2" target="_blank" rel="noopener" style="color:inherit">$2</a>');
+  return h;
 }
 function botHora(s){ if(!s)return""; const d=new Date(s); if(isNaN(d))return""; return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
 function botDia(s){
