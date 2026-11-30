@@ -453,6 +453,12 @@
 .wa-datos{padding:7px 11px;background:var(--subtle);border-bottom:1px solid var(--line);font-size:11.5px;line-height:1.5}
 .wa-vacia{align-items:center;justify-content:center}
 .wa-volver{font-size:17px!important}
+.wa-pbtn{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:600;padding:9px 15px;border-radius:10px;border:1px solid #f0c9a8;background:#fff6ed;color:#b45309;transition:filter .12s}
+.wa-pbtn:hover{filter:brightness(.96)}
+.wa-pbtn.on{border-color:#b7e0c8;background:#eefaf2;color:#147a45}
+.wa-pbtn .wa-pico{font-size:14px;line-height:1}
+.wa-pbtn-sm{padding:7px 11px;font-size:11.5px;border-radius:9px}
+@media(max-width:560px){ .wa-pbtn .wa-plbl{display:none} .wa-pbtn{padding:10px 12px} .wa-pbtn .wa-pico{font-size:16px} }
 @media(min-width:900px){
   .wrap.wrapfull{max-width:none;padding-left:26px;padding-right:26px}
   .wa-split{grid-template-columns:340px 1fr;align-items:stretch;height:calc(100vh - 232px);min-height:470px}
@@ -5464,7 +5470,7 @@ function botConvHTML(c,conVolver){
         <div style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nom)}</div>
         <div class="muted" style="font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(botTel(c.phone))}${veh?' · '+esc(veh):''}</div>
       </div>
-      <button class="wa-ib" data-act="botpausa" title="${p?'Reanudar el bot':'Pausar el bot'}" style="color:${p?'#147a45':'#b45309'};font-size:13px">${p?'&#9654;':'&#9208;'}</button>
+      <button class="wa-pbtn${p?' on':''}" data-act="botpausa" title="${p?'El bot está pausado en este chat. Reanudarlo.':'Pausa el bot para contestar tú sin que escriba encima.'}"><span class="wa-pico">${p?'&#9654;':'&#9208;'}</span><span class="wa-plbl">${p?'Reanudar bot':'Pausar bot'}</span></button>
     </div>
     ${(dt.pieza||dt.correo||dt.vin)?`<div class="wa-datos">${[dt.pieza?'<b>Pieza:</b> '+esc(dt.pieza):'',dt.correo?'<b>Correo:</b> '+esc(dt.correo):'',dt.vin?'<b>VIN:</b> '+esc(dt.vin):''].filter(Boolean).join(' &nbsp;·&nbsp; ')}</div>`:''}
     <div class="wa-body" id="botHilo"><div class="muted" style="text-align:center;padding:26px 0;font-size:12px"><span class="spin"></span> Cargando…</div></div>
@@ -5538,7 +5544,7 @@ function waMount(){
           <div id="waNom" style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
           <div id="waSub" class="muted" style="font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
         </div>
-        <button class="wa-ib" id="waPausa" title="Pausar o reanudar el bot"></button>
+        <button class="wa-pbtn wa-pbtn-sm" id="waPausa" title="Pausar o reanudar el bot"></button>
         <button class="wa-ib" id="waMin" title="Minimizar">–</button>
         <button class="wa-ib" id="waCerrar" title="Cerrar">✕</button>
       </div>
@@ -5556,8 +5562,8 @@ function waMount(){
   const g=id=>root.querySelector("#"+id);
   g("waNom").textContent=nom;
   g("waSub").textContent=botTel(D.phone)+(veh?" · "+veh:"");
-  g("waPausa").innerHTML=p?"▶":"⏸";
-  g("waPausa").style.color=p?"#147a45":"#b45309";
+  g("waPausa").innerHTML='<span class="wa-pico">'+(p?"▶":"⏸")+'</span><span class="wa-plbl">'+(p?"Reanudar":"Pausar")+'</span>';
+  g("waPausa").className="wa-pbtn wa-pbtn-sm"+(p?" on":"");
   g("waWa").href="https://wa.me/"+String(D.phone).replace(/\D/g,"");
   botPintarHilo();
 }
