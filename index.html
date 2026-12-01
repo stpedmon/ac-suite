@@ -5414,9 +5414,9 @@ function botCanal(phone){
 
 function botFiltroSet(k,v){ A._botFiltro=A._botFiltro||{}; const qEl=document.getElementById("botQ"); if(qEl)A._botFiltro.q=qEl.value; A._botFiltro[k]=v; render(); }
 function botBuscar(v){ clearTimeout(A._botQT); A._botQT=setTimeout(()=>{ A._botFiltro=A._botFiltro||{}; A._botFiltro.q=v; render(); const el=document.getElementById("botQ"); if(el){ el.focus(); try{ el.setSelectionRange(el.value.length,el.value.length); }catch(e){} } },300); }
-async function botAtendido(phone,on){
+async function botAtendido(phone,on,silencio){
   const c=(A._botChats||[]).find(x=>String(x.phone)===String(phone)); if(c)c.atendido=on;
-  render();
+  if(!silencio)render(); else { const r=document.querySelector('.wa-row.on'); if(r)r.classList.remove("pend"); const d=document.querySelector('.wa-row.on .wa-dot'); if(d)d.remove(); }
   try{ const {error}=await sb.from("ac_wa_chats").update({atendido:on}).eq("phone",phone);
     if(error)throw new Error(error.message);
     logAccion(on?"Chat atendido":"Chat pendiente","Bot WhatsApp",String(phone));
@@ -5519,7 +5519,7 @@ function botConvHTML(c,conVolver){
         <div style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nom)}</div>
         <div class="muted" style="font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(botTel(c.phone))}${veh?' · '+esc(veh):''}</div>
       </div>
-      ${c.etiqueta?`<button class="wa-pbtn${c.atendido?' ok':' pri'}" data-act="botatendido" title="${c.atendido?'Marcado como atendido. Clic para volver a pendiente.':'Marcar este chat como atendido.'}"><span class="wa-pico">${c.atendido?'&#10003;':'&#9711;'}</span><span class="wa-plbl">${c.atendido?'Atendido':'Atender'}</span></button>`:''}
+      ${c.etiqueta?`<button class="wa-pbtn${c.atendido?' ok':' pri'}" data-act="botatendido" title="${c.atendido?'Atendido al abrirlo. Clic para dejarlo pendiente otra vez.':'Marcar este chat como atendido.'}"><span class="wa-pico">${c.atendido?'&#10003;':'&#9711;'}</span><span class="wa-plbl">${c.atendido?'Atendido':'Atender'}</span></button>`:''}
       <button class="wa-pbtn${p?' on':''}" data-act="botpausa" title="${p?'El bot está pausado en este chat. Reanudarlo.':'Pausa el bot para contestar tú sin que escriba encima.'}"><span class="wa-pico">${p?'&#9654;':'&#9208;'}</span><span class="wa-plbl">${p?'Reanudar bot':'Pausar bot'}</span></button>
     </div>
     ${c.etiqueta?`<div class="wa-datos">${botEtqPill(c.etiqueta)} <span class="muted" style="font-size:10.5px">${c.etiqueta_at?esc(botFecha(c.etiqueta_at)):''}${c.atendido?' · atendido':' · pendiente'}</span></div>`:''}
@@ -5595,6 +5595,7 @@ function waAbrir(phone){
   }
   if(botInline())render(); else waMount();
   if(!mismo){ botHiloCargar(phone,false); botCanal(phone); }
+  const _c=(A._botChats||[]).find(x=>String(x.phone)===phone); if(_c&&_c.etiqueta&&!_c.atendido) botAtendido(phone,true,true);
 }
 function waCerrar(){ botCanal(null); A._waDock=null; A._botHilo=null; waDockGuardar(); waMount(); }
 function waMin(v){ if(!A._waDock)return; A._waDock.min=v; if(!v)A._waDock.nuevos=0; waDockGuardar(); waMount(); if(!v)setTimeout(botPintarHilo,30); }
