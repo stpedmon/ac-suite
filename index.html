@@ -5533,7 +5533,7 @@ function botConvHTML(c,conVolver){
   </div>`;
 }
 
-const BOT_ETQ={cotizar:["#2f6d8c","Cotizar"],asesor:["#b45309","Asesor"],"sin-pieza":["#bb231e","Sin pieza"],retiro:["#147a45","Retiro"],pedido:["#6b4fbb","Pedido"]};
+const BOT_ETQ={cotizar:["#2f6d8c","Cotizar"],pago:["#0f766e","Pago"],asesor:["#b45309","Asesor"],"sin-pieza":["#bb231e","Sin pieza"],retiro:["#147a45","Retiro"],pedido:["#6b4fbb","Pedido"]};
 function botEtqPill(e){ const d=BOT_ETQ[e]; if(!d)return ''; return `<span class="wa-tag" style="color:${d[0]};border-color:${d[0]}33;background:${d[0]}12;font-weight:600">#${esc(d[1].toUpperCase())}</span>`; }
 function botFiltrar(chats){
   const f=A._botFiltro||{};
