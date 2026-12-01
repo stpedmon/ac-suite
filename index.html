@@ -448,6 +448,35 @@
 .wa-fav{width:36px;height:36px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;flex-shrink:0}
 .wa-tag{font-size:10px;background:var(--subtle);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
 .wa-lado{display:flex;flex-direction:column;min-height:0;gap:8px}
+.wa-search{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:10px;padding:0 9px;background:var(--surface);color:var(--muted)}
+.wa-search:focus-within{border-color:#147a45;box-shadow:0 0 0 3px #147a4522}
+.wa-search input{flex:1;border:none;background:none;font-size:13px;padding:8px 0;min-width:0;outline:none;color:var(--ink)}
+.wa-search input::-webkit-search-cancel-button{display:none}
+.wa-x{border:none;background:none;font-size:18px;line-height:1;color:var(--muted);cursor:pointer;padding:0 2px}
+.wa-segs{display:flex;background:var(--subtle);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.wa-seg{flex:1;border:none;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--muted);padding:6px 4px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.wa-seg.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.wa-segn{font-size:10px;font-weight:700;background:#c2410c;color:#fff;border-radius:999px;padding:1px 6px;min-width:17px;text-align:center}
+.wa-seg.on .wa-segn,.wa-seg:not(.on) .wa-segn{opacity:1}
+.wa-seg:nth-child(3) .wa-segn{background:#667085}
+.wa-sel{flex:1;min-width:0;font:inherit;font-size:12px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}
+.wa-link{border:none;background:none;font:inherit;font-size:11px;color:#2f6d8c;cursor:pointer;text-decoration:underline;padding:0;margin-left:auto}
+.wa-kpi{text-align:center;padding:12px;min-width:110px;cursor:pointer;font:inherit;transition:transform .1s,box-shadow .1s}
+.wa-kpi:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.wa-nom{font-size:13px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wa-row.pend .wa-nom{font-weight:800}
+.wa-time{font-size:10px;color:var(--muted);flex-shrink:0}
+.wa-row.pend .wa-time{color:#c2410c;font-weight:600}
+.wa-prev{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.wa-row.pend .wa-prev{color:var(--ink)}
+.wa-meta{display:flex;align-items:center;gap:5px;margin-top:4px;min-height:16px}
+.wa-veh{font-size:10.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.wa-lock{font-size:10px;opacity:.55;flex-shrink:0}
+.wa-dot{width:9px;height:9px;border-radius:50%;background:#c2410c;margin-left:auto;flex-shrink:0;box-shadow:0 0 0 2px var(--surface)}
+.wa-fav{position:relative}
+.wa-dotp{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#b45309;border:2px solid var(--surface)}
+.wa-row:focus-visible{outline:2px solid #147a45;outline-offset:-2px}
+.wa-pbtn.pri{background:#147a45;color:#fff;border-color:#147a45}
 .wa-filtros{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
 .wa-chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .wa-chips::-webkit-scrollbar{display:none}
@@ -5214,11 +5243,14 @@ function viewBot(){
   const act7=chats.filter(c=>c.ultimo_msg_at&&new Date(c.ultimo_msg_at).getTime()>d7).length;
   const pau=chats.filter(botPausado).length;
   const sinAt=leads.filter(l=>!l.atendido).length;
+  const pendC=chats.filter(c=>c.etiqueta&&!c.atendido).length;
+  const hoyC=chats.filter(c=>c.ultimo_msg_at&&new Date(c.ultimo_msg_at).toDateString()===new Date().toDateString()).length;
   h+=`<div class="row" style="gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px">
-    <div class="card" style="min-width:110px;text-align:center;padding:12px"><div class="num" style="font-size:20px;font-weight:800;color:#2f6d8c">${chats.length}</div><div class="muted" style="font-size:11px">Conversaciones</div></div>
-    <div class="card" style="min-width:110px;text-align:center;padding:12px"><div class="num" style="font-size:20px;font-weight:800;color:#147a45">${act7}</div><div class="muted" style="font-size:11px">Activas 7 días</div></div>
-    <div class="card" style="min-width:110px;text-align:center;padding:12px"><div class="num" style="font-size:20px;font-weight:800;color:${sinAt?'#c2410c':'#667085'}">${sinAt}</div><div class="muted" style="font-size:11px">Leads sin atender</div></div>
-    <div class="card" style="min-width:110px;text-align:center;padding:12px"><div class="num" style="font-size:20px;font-weight:800;color:${pau?'#b45309':'#667085'}">${pau}</div><div class="muted" style="font-size:11px">Bot pausado</div></div>
+    <button class="card wa-kpi" data-act="botkpi:all"><div class="num" style="font-size:20px;font-weight:800;color:#2f6d8c">${chats.length}</div><div class="muted" style="font-size:11px">Conversaciones</div></button>
+    <button class="card wa-kpi" data-act="botkpi:pendiente"><div class="num" style="font-size:20px;font-weight:800;color:${pendC?'#c2410c':'#667085'}">${pendC}</div><div class="muted" style="font-size:11px">Chats sin atender</div></button>
+    <button class="card wa-kpi" data-act="botkpi:hoy"><div class="num" style="font-size:20px;font-weight:800;color:#147a45">${hoyC}</div><div class="muted" style="font-size:11px">Hoy</div></button>
+    <button class="card wa-kpi" data-act="botkpi:leads"><div class="num" style="font-size:20px;font-weight:800;color:${sinAt?'#c2410c':'#667085'}">${sinAt}</div><div class="muted" style="font-size:11px">Leads pendientes</div></button>
+    <button class="card wa-kpi" data-act="botkpi:pausado"><div class="num" style="font-size:20px;font-weight:800;color:${pau?'#b45309':'#667085'}">${pau}</div><div class="muted" style="font-size:11px">Bot pausado</div></button>
   </div>`;
 
   h+=`<div class="row" style="gap:6px;margin-bottom:14px;flex-wrap:wrap">`+BOT_TABS.map(t=>`<button class="btn ${tab===t[0]?'btnDark':'btnGhost'}" style="padding:7px 14px" data-act="bottab:${t[0]}">${esc(t[1])}${t[0]==='leads'&&sinAt?` (${sinAt})`:''}</button>`).join('')+`<button class="btn btnGhost" style="padding:7px 14px;margin-left:auto" data-act="botreload">↻ Actualizar</button></div>`;
@@ -5380,6 +5412,7 @@ function botCanal(phone){
   }catch(e){}
 }
 
+function botFiltroSet(k,v){ A._botFiltro=A._botFiltro||{}; const qEl=document.getElementById("botQ"); if(qEl)A._botFiltro.q=qEl.value; A._botFiltro[k]=v; render(); }
 function botBuscar(v){ clearTimeout(A._botQT); A._botQT=setTimeout(()=>{ A._botFiltro=A._botFiltro||{}; A._botFiltro.q=v; render(); const el=document.getElementById("botQ"); if(el){ el.focus(); try{ el.setSelectionRange(el.value.length,el.value.length); }catch(e){} } },300); }
 async function botAtendido(phone,on){
   const c=(A._botChats||[]).find(x=>String(x.phone)===String(phone)); if(c)c.atendido=on;
@@ -5463,18 +5496,14 @@ function botFila(c,activo){
   const dt=c.datos||{}, p=botPausado(c), vOk=botVentanaChat(c);
   const nom=dt.nombre||c.nombre||botTel(c.phone);
   const prev=botUltimo(c);
-  return `<div class="wa-row${activo?' on':''}" data-act="botchat:${encodeURIComponent(c.phone)}">
-    <span class="wa-fav" style="background:${botColor(nom)}">${esc(botIniciales(nom))}</span>
+  const pend=!!(c.etiqueta&&!c.atendido);
+  const veh=[dt.marca,dt.modelo].filter(Boolean).join(" ");
+  return `<div class="wa-row${activo?' on':''}${pend?' pend':''}" role="button" tabindex="0" data-act="botchat:${encodeURIComponent(c.phone)}" aria-label="${attr(nom)}${pend?', sin atender':''}">
+    <span class="wa-fav" style="background:${botColor(nom)}">${esc(botIniciales(nom))}${p?'<i class="wa-dotp" title="Bot pausado"></i>':''}</span>
     <div style="flex:1;min-width:0">
-      <div class="row" style="gap:6px;align-items:baseline"><b style="font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nom)}</b><span class="muted" style="font-size:10px;flex-shrink:0">${esc(botFecha(c.ultimo_msg_at))}</span></div>
-      <div class="muted" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px">${esc(prev||botTel(c.phone))}</div>
-      <div class="row" style="gap:5px;margin-top:3px;flex-wrap:wrap">
-        ${c.etiqueta?botEtqPill(c.etiqueta):''}
-        ${(c.etiqueta&&!c.atendido)?'<span class="wa-tag" style="color:#c2410c;border-color:#f6c9b5;background:#fff4ee">Sin atender</span>':''}
-        <span class="wa-tag" style="color:${p?'#b45309':'#147a45'}">${p?'Bot pausado':'Bot activo'}</span>
-        ${vOk?'':'<span class="wa-tag" style="color:#b45309">Ventana cerrada</span>'}
-        ${dt.modelo?`<span class="wa-tag muted">${esc([dt.marca,dt.modelo].filter(Boolean).join(" "))}</span>`:''}
-      </div>
+      <div class="row" style="gap:6px;align-items:baseline"><span class="wa-nom">${esc(nom)}</span><span class="wa-time">${esc(botFecha(c.ultimo_msg_at))}</span></div>
+      <div class="wa-prev">${esc(prev||botTel(c.phone))}</div>
+      <div class="wa-meta">${c.etiqueta?botEtqPill(c.etiqueta):''}${veh?`<span class="wa-veh">${esc(veh)}</span>`:''}${vOk?'':'<span class="wa-lock" title="Ventana de 24 h cerrada: solo plantillas">&#128274;</span>'}${pend?'<span class="wa-dot" aria-hidden="true"></span>':''}</div>
     </div></div>`;
 }
 
@@ -5490,7 +5519,7 @@ function botConvHTML(c,conVolver){
         <div style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nom)}</div>
         <div class="muted" style="font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(botTel(c.phone))}${veh?' · '+esc(veh):''}</div>
       </div>
-      ${c.etiqueta?`<button class="wa-pbtn${c.atendido?' ok':''}" data-act="botatendido" title="${c.atendido?'Marcado como atendido. Clic para volver a pendiente.':'Marcar este chat como atendido.'}"><span class="wa-pico">${c.atendido?'&#10003;':'&#9711;'}</span><span class="wa-plbl">${c.atendido?'Atendido':'Atender'}</span></button>`:''}
+      ${c.etiqueta?`<button class="wa-pbtn${c.atendido?' ok':' pri'}" data-act="botatendido" title="${c.atendido?'Marcado como atendido. Clic para volver a pendiente.':'Marcar este chat como atendido.'}"><span class="wa-pico">${c.atendido?'&#10003;':'&#9711;'}</span><span class="wa-plbl">${c.atendido?'Atendido':'Atender'}</span></button>`:''}
       <button class="wa-pbtn${p?' on':''}" data-act="botpausa" title="${p?'El bot está pausado en este chat. Reanudarlo.':'Pausa el bot para contestar tú sin que escriba encima.'}"><span class="wa-pico">${p?'&#9654;':'&#9208;'}</span><span class="wa-plbl">${p?'Reanudar bot':'Pausar bot'}</span></button>
     </div>
     ${c.etiqueta?`<div class="wa-datos">${botEtqPill(c.etiqueta)} <span class="muted" style="font-size:10.5px">${c.etiqueta_at?esc(botFecha(c.etiqueta_at)):''}${c.atendido?' · atendido':' · pendiente'}</span></div>`:''}
@@ -5513,8 +5542,8 @@ function botFiltrar(chats){
     if(f.etq==="sin"&&c.etiqueta)return false;
     if(f.etq&&f.etq!=="sin"&&c.etiqueta!==f.etq)return false;
     if(f.est==="pendiente"&&(c.atendido||!c.etiqueta))return false;
-    if(f.est==="pausado"&&!botPausado(c))return false;
-    if(f.est==="ventana"&&!botVentanaChat(c))return false;
+    if(f.bot==="pausado"&&!botPausado(c))return false;
+    if(f.bot==="ventana"&&!botVentanaChat(c))return false;
     if(f.est==="hoy"&&!(c.ultimo_msg_at&&new Date(c.ultimo_msg_at).toDateString()===new Date().toDateString()))return false;
     if(q){ const dt=c.datos||{}; const blob=[dt.nombre,c.nombre,c.phone,dt.marca,dt.modelo,dt.anio,dt.pieza,dt.correo,dt.vin,c.ultimo_texto].filter(Boolean).join(" ").toLowerCase(); if(!blob.includes(q))return false; }
     return true;
@@ -5522,15 +5551,20 @@ function botFiltrar(chats){
 }
 function botFiltroHTML(total,visibles){
   const f=A._botFiltro||{};
-  const chip=(k,v,lbl,n)=>`<button class="wa-chip${(f[k]||"")===v?' on':''}" data-act="botf:${k}:${v}">${esc(lbl)}${n!=null?` <span>${n}</span>`:''}</button>`;
   const all=A._botChats||[];
   const cnt=e=>all.filter(c=>c.etiqueta===e).length;
   const pend=all.filter(c=>c.etiqueta&&!c.atendido).length;
+  const hoy=all.filter(c=>c.ultimo_msg_at&&new Date(c.ultimo_msg_at).toDateString()===new Date().toDateString()).length;
+  const seg=(v,lbl,n)=>`<button class="wa-seg${(f.est||"")===v?' on':''}" role="tab" aria-selected="${(f.est||"")===v}" data-act="botf:est:${v}">${esc(lbl)}${n?`<span class="wa-segn">${n}</span>`:''}</button>`;
+  const hayF=!!(f.q||f.etq||f.est);
   return `<div class="wa-filtros">
-    <div class="row" style="gap:6px;align-items:center"><input id="botQ" placeholder="Buscar nombre, teléfono, modelo, pieza…" value="${attr(f.q||'')}" style="flex:1;font-size:12.5px;padding:7px 10px" autocomplete="off" oninput="botBuscar(this.value)"/>${(f.q||f.etq||f.est)?`<button class="btn btnGhost" style="padding:6px 10px;font-size:11px" data-act="botf:clear:1">Limpiar</button>`:''}</div>
-    <div class="wa-chips"><button class="wa-chip${(!f.etq&&!f.est)?' on':''}" data-act="botf:clear:1">Todos <span>${all.length}</span></button>${chip("est","pendiente","Sin atender",pend)}${Object.keys(BOT_ETQ).map(e=>chip("etq",e,BOT_ETQ[e][1],cnt(e))).join('')}${chip("etq","sin","Sin etiqueta",all.filter(c=>!c.etiqueta).length)}</div>
-    <div class="wa-chips">${chip("est","hoy","Hoy")}${chip("est","ventana","Ventana abierta")}${chip("est","pausado","Bot pausado")}</div>
-    ${visibles!==total?`<div class="muted" style="font-size:10.5px;padding:2px 2px 0">${visibles} de ${total} conversaciones</div>`:''}
+    <label class="wa-search"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg><input id="botQ" type="search" placeholder="Buscar cliente, teléfono, modelo o pieza" value="${attr(f.q||'')}" autocomplete="off" oninput="botBuscar(this.value)" onkeydown="if(event.key==='Escape'){this.value='';botBuscar('');}"/>${f.q?`<button type="button" class="wa-x" aria-label="Borrar búsqueda" onclick="document.getElementById('botQ').value='';botBuscar('')">&times;</button>`:''}</label>
+    <div class="wa-segs" role="tablist">${seg("","Todos")}${seg("pendiente","Sin atender",pend)}${seg("hoy","Hoy",hoy)}</div>
+    <div class="row" style="gap:6px">
+      <select class="wa-sel" aria-label="Filtrar por etiqueta" onchange="botFiltroSet('etq',this.value)"><option value="">Etiqueta: todas</option>${Object.keys(BOT_ETQ).map(e=>`<option value="${e}"${f.etq===e?' selected':''}>${esc(BOT_ETQ[e][1])} (${cnt(e)})</option>`).join('')}<option value="sin"${f.etq==='sin'?' selected':''}>Sin etiqueta (${all.filter(c=>!c.etiqueta).length})</option></select>
+      <select class="wa-sel" aria-label="Filtrar por estado del bot" onchange="botFiltroSet('bot',this.value)"><option value="">Bot: cualquiera</option><option value="ventana"${f.bot==='ventana'?' selected':''}>Ventana abierta</option><option value="pausado"${f.bot==='pausado'?' selected':''}>Pausado</option></select>
+    </div>
+    ${hayF?`<div class="row" style="align-items:center;gap:8px"><span class="muted" style="font-size:11px">${visibles} de ${total}</span><button class="wa-link" data-act="botf:clear:1">Limpiar filtros</button></div>`:''}
   </div>`;
 }
 function botVistaChats(chats){
@@ -5641,7 +5675,8 @@ document.addEventListener("click",e=>{
   else if(c==="botreload"){A._botChats=undefined;render();}
   else if(c==="botchat"){waAbrir(decodeURIComponent(p[1]||""));}
   else if(c==="botlista"){A._botLista=true;render();}
-  else if(c==="botf"){ A._botFiltro=A._botFiltro||{}; const qEl=document.getElementById("botQ"); if(qEl)A._botFiltro.q=qEl.value; if(p[1]==="clear"){A._botFiltro={};} else if(p[1]==="etq"){A._botFiltro.etq=(A._botFiltro.etq===p[2])?"":p[2];} else if(p[1]==="est"){A._botFiltro.est=(A._botFiltro.est===p[2])?"":p[2];} render(); }
+  else if(c==="botf"){ if(p[1]==="clear"){A._botFiltro={};render();} else botFiltroSet(p[1],p[2]||""); }
+  else if(c==="botkpi"){ A._botTab=p[1]==="leads"?"leads":"chats"; A._botLista=true; A._botFiltro=p[1]==="pendiente"?{est:"pendiente"}:p[1]==="pausado"?{bot:"pausado"}:p[1]==="hoy"?{est:"hoy"}:{}; render(); }
   else if(c==="botatendido"){const ph=botAbierto();const cc=(A._botChats||[]).find(x=>String(x.phone)===String(ph));if(cc)botAtendido(ph,!cc.atendido);}
   else if(c==="botpausa"){const ph=botAbierto();const cc=(A._botChats||[]).find(x=>String(x.phone)===String(ph));if(ph)botPausar(ph,!botPausado(cc||{}));}
   else if(c==="botlead"){botLeadSheet(p[1]);}
