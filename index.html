@@ -5596,7 +5596,7 @@ function botListaCanal(){
   const bump=()=>{ clearTimeout(A._botListaT); A._botListaT=setTimeout(async()=>{
     try{
       const {data}=await sb.from("ac_wa_chats_resumen").select("*").order("ultimo_msg_at",{ascending:false}).limit(300);
-      if(data){ A._botChats=data; A._botMet=undefined; if(A.view==="bot"||A._waDock)render(); else{ const nb=document.querySelector("[data-act=\"nav:bot\"] .nav-badge, [data-act=\"nav:bot\"] .bnav-badge"); if(nb===null)render(); } }
+      if(data){ A._botChats=data; A._botMet=undefined; if(A.view==="bot"||A._waDock)render(); }
     }catch(e){}
   },700); };
   try{
