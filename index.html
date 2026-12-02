@@ -528,7 +528,7 @@
 .wa-msg:hover .wa-del,.wa-del:focus-visible{opacity:.7}
 .wa-del:hover{background:#fdeaea;color:#a12b24;opacity:1}
 @media(hover:none){.wa-del{opacity:.35}}
-body.wa-chat-open .copilot-fab{display:none!important}
+body.wa-chat-open .copilot-fab,body.wa-dock-open .copilot-fab{display:none!important}
 .wa-comp{display:flex;gap:6px;align-items:flex-end;margin-top:7px}
 .wa-comp .wa-ta{flex:1;min-width:0;resize:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:12.5px;line-height:1.4;background:var(--surface);color:inherit;max-height:120px}
 .wa-comp .wa-ta:focus{outline:none;border-color:#2f6d8c;box-shadow:0 0 0 2px #2f6d8c22}
@@ -5833,7 +5833,8 @@ function waMount(){
   let root=document.getElementById("waRoot"); if(!root)return;
   const D=A._waDock;
   if(botInline()){ if(root.innerHTML)root.innerHTML=""; if(D)botPintarHilo(); return; }
-  if(!D||!A.user){ if(root.innerHTML){ root.innerHTML=""; } return; }
+  if(!D||!A.user){ if(root.innerHTML){ root.innerHTML=""; } document.body.classList.remove("wa-dock-open"); return; }
+  document.body.classList.toggle("wa-dock-open",!D.min);
   const c=(A._botChats||[]).find(x=>String(x.phone)===D.phone)||{phone:D.phone};
   const dt=c.datos||{}; const nom=dt.nombre||c.nombre||botTel(D.phone);
   const veh=[dt.marca,dt.modelo,dt.anio].filter(Boolean).join(" ");
