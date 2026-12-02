@@ -4082,7 +4082,7 @@ async function rqEnviarWA(btn,doc,fname,num,cli,veh){
     const blob=doc.output("blob");
     const url=await r2Put(blob,fname,"application/pdf");
     const auth=await wkBearer(); if(!auth)throw new Error("Sesión vencida: vuelva a iniciar sesión.");
-    const r=await fetch(BOT_WA_URL+"/enviar",{method:"POST",headers:{"content-type":"application/json","authorization":auth},body:JSON.stringify({phone:tel,texto:txt,documento:{url:url,nombre:fname},pausar:false,reanudar:true})});
+    const r=await fetch(BOT_WA_URL+"/enviar",{method:"POST",headers:{"content-type":"application/json","authorization":auth},body:JSON.stringify({phone:tel,texto:txt,documento:{url:url,nombre:fname},pausar:false,reanudar:true,cotizacion:{num:num,vehiculo:vt,total:rqTotalCalc()}})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw new Error(j.error||("Error "+r.status));
     logAccion("Cotización por WhatsApp","cotizador",num+" → "+tel);
