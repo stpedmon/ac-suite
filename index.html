@@ -3738,7 +3738,7 @@ async function rqPDFnew(){
     root.querySelector("[data-pdfprint]").onclick=async()=>{await guardar();const w=window.open(url,"_blank");if(w)setTimeout(()=>{try{w.print();}catch(e){}},600);};
     root.querySelector("[data-pdfdl]").onclick=async()=>{await guardar();doc.save(fn());};
     root.querySelector("[data-pdfshare]").onclick=async()=>{await guardar();try{const blob=doc.output("blob");const file=new File([blob],fn(),{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:A._rqCreatedName||numProv});}else doc.save(fn());}catch(e){}};
-    const wb=root.querySelector("[data-wacli]"); if(wb)wb.onclick=async()=>{ const rn=await guardar(); await rqEnviarWA(wb,doc,fn(),rn||A._rqCreatedName||numProv,cli); };
+    const wb=root.querySelector("[data-wacli]"); if(wb)wb.onclick=async()=>{ const rn=await guardar(); await rqEnviarWA(wb,doc,fn(),rn||A._rqCreatedName||numProv,cli,meta); };
     const mc=root.querySelector("[data-mailcli]");
     if(mc)mc.onclick=async()=>{
       if(!cli.em){ const em=prompt("Correo del cliente:",""); if(!em||!/@/.test(em))return; cli.em=em.trim(); }
@@ -4020,7 +4020,7 @@ async function rqPDF(){
     root.querySelector("[data-pdfprint]").onclick=()=>{const w=window.open(url,"_blank");if(w)setTimeout(()=>{try{w.print();}catch(e){}},600);};
     root.querySelector("[data-pdfdl]").onclick=()=>doc.save(fn);
     root.querySelector("[data-pdfshare]").onclick=async()=>{try{const blob=doc.output("blob");const file=new File([blob],fn,{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:num});}else doc.save(fn);}catch(e){}};
-    const wb=root.querySelector("[data-wacli]"); if(wb)wb.onclick=()=>rqEnviarWA(wb,doc,fn,num,cli);
+    const wb=root.querySelector("[data-wacli]"); if(wb)wb.onclick=()=>rqEnviarWA(wb,doc,fn,num,cli,d);
     const mc=root.querySelector("[data-mailcli]");
     if(mc)mc.onclick=async()=>{
       if(!cli.em){ const em=prompt("Correo del cliente:",""); if(!em||!/@/.test(em))return; cli.em=em.trim(); }
@@ -4050,17 +4050,27 @@ function rqRecMsg(x){
   const n=(x.cliente&&!/@/.test(x.cliente))?x.cliente.split(' ')[0]:'';
   return 'Hola'+(n?' '+n:'')+', te escribimos de Asia Carrocería 👋 Tu cotización '+(x.name||'')+(x.total?' por '+money(x.total):'')+' sigue vigente. ¿Te la reservamos? Con el 40% de abono iniciamos la importación.'+(x.link?'\n\nVer cotización: '+x.link:'');
 }
-async function rqEnviarWA(btn,doc,fname,num,cli){
+function rqVehTxt(src){
+  src=src||{}; let marca=src.marca||"", modelo=src.modelo||"";
+  if(!marca&&A._rqHist&&A._rqHist.veh&&A._rqHist.veh.marca){ marca=A._rqHist.veh.marca; modelo=A._rqHist.veh.modelo||""; }
+  if(!marca){ const it=(A._rqEdit||[])[0]; const t=String(it&&(it.title||it.nombre)||""); const m=t.split(/\s[—–-]\s/); if(m.length>1)modelo=m[m.length-1].trim(); }
+  let anio=src.anio||""; const vin=String(src.vin||"").trim();
+  if(!anio&&vin.length===17){ try{ const d=decodeVIN(vin)||{}; anio=d.year||d.anio||""; }catch(e){} }
+  return [marca,modelo,anio].filter(Boolean).join(" ").trim();
+}
+async function rqEnviarWA(btn,doc,fname,num,cli,veh){
   let tel=String(cli.wa||"").replace(/\D/g,"");
   if(!tel){ const t=prompt("Número de WhatsApp del cliente (con código de país, ej. 50761234567):",""); if(!t)return; tel=String(t).replace(/\D/g,""); }
   if(tel.length===8)tel="507"+tel;
   if(tel.length<10){ alert("Número inválido."); return; }
   if(!r2On()){ alert("Falta configurar el Worker (URL y token) en Configuración para subir el PDF."); return; }
   const nom=(cli.name&&!/@/.test(cli.name))?cli.name.split(" ")[0]:"";
-  const total=money(rqTotalCalc());
-  const txt="Hola"+(nom?" "+nom:"")+", le compartimos su cotización "+num+" por "+total+" de Asia Carrocería. Cualquier duda, con gusto le ayudamos por este chat.";
   const prev=btn.innerHTML; btn.disabled=true; btn.textContent="Enviando…";
   try{
+    // Saludo solo si el último mensaje del chat fue hace más de 1 h
+    let reciente=false; try{ const {data}=await sb.from("ac_wa_log").select("created_at").eq("phone",tel).order("id",{ascending:false}).limit(1); reciente=!!(data&&data[0]&&(Date.now()-new Date(data[0].created_at).getTime())<3600000); }catch(e){}
+    const vt=rqVehTxt(veh);
+    const txt=(reciente?"Le compartimos":"Hola"+(nom?" "+nom:"")+", le compartimos")+" la cotización "+num+(vt?" de su "+vt:"")+" de Asia Carrocería. Cualquier duda, con gusto le ayudamos por este chat.";
     const blob=doc.output("blob");
     const url=await r2Put(blob,fname,"application/pdf");
     const auth=await wkBearer(); if(!auth)throw new Error("Sesión vencida: vuelva a iniciar sesión.");
