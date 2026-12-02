@@ -3721,8 +3721,10 @@ async function rqPDFnew(){
     <div class="row"><b style="font-size:15px">Cotización</b><button data-close style="margin-left:auto;border:none;background:none;font-size:20px;cursor:pointer"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.125em"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
     <iframe id="rqPvIframe" src="${url}" style="width:100%;height:48vh;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--surface)"></iframe>
     <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin:0 0 8px;cursor:pointer"><input type="checkbox" data-skufull${A._rqSkuFull?' checked':''} style="width:auto"/> Mostrar N° de parte completo <span class="muted">(para talleres / aseguradoras)</span></label>
-    ${cli.em?`<button class="btn btnGreen" style="width:100%;margin-bottom:8px" data-mailcli><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.125em"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 5L2 7"/></svg> Enviar al correo del cliente</button>`:''}
-    <button class="btn btnGreen" style="width:100%;margin-bottom:8px;background:#128c7e;border-color:#128c7e" data-wacli title="Envía el PDF por WhatsApp desde el número del bot (+507 6789-6575)"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.125em"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> Enviar por WhatsApp${cli.wa?'':' (pedir número)'}</button>
+    <div class="row" style="gap:8px;margin-bottom:8px">
+      <button class="btn btnGreen" style="flex:1;min-width:0;background:#128c7e;border-color:#128c7e" data-wacli title="Envía el PDF por WhatsApp desde el número del bot (+507 6789-6575)"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.125em"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> WhatsApp</button>
+      <button class="btn btnGreen" style="flex:1;min-width:0" data-mailcli title="${cli.em?'Envía el PDF al correo '+attr(cli.em):'Pide el correo y envía el PDF'}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.125em"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 5L2 7"/></svg> Correo</button>
+    </div>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <button class="btn btnDark" style="flex:1;min-width:100px" data-pdfprint><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Imprimir</button>
       <button class="btn btnGhost" style="flex:1;min-width:100px" data-pdfdl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Descargar</button>
@@ -3739,6 +3741,7 @@ async function rqPDFnew(){
     const wb=root.querySelector("[data-wacli]"); if(wb)wb.onclick=async()=>{ const rn=await guardar(); await rqEnviarWA(wb,doc,fn(),rn||A._rqCreatedName||numProv,cli); };
     const mc=root.querySelector("[data-mailcli]");
     if(mc)mc.onclick=async()=>{
+      if(!cli.em){ const em=prompt("Correo del cliente:",""); if(!em||!/@/.test(em))return; cli.em=em.trim(); }
       mc.disabled=true;mc.textContent="Enviando…";
       const rn=await guardar();
       try{
@@ -4003,8 +4006,10 @@ async function rqPDF(){
     <div class="row"><b style="font-size:15px">${esc(num)}</b><button data-close style="margin-left:auto;border:none;background:none;font-size:20px;cursor:pointer"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.125em"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
     <iframe id="rqPvIframe2" src="${url}" style="width:100%;height:48vh;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--surface)"></iframe>
     <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin:0 0 8px;cursor:pointer"><input type="checkbox" data-skufull${A._rqSkuFull?' checked':''} style="width:auto"/> Mostrar N° de parte completo <span class="muted">(para talleres / aseguradoras)</span></label>
-    ${cli.em?`<button class="btn btnGreen" style="width:100%;margin-bottom:8px" data-mailcli><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.125em"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 5L2 7"/></svg> Enviar al correo del cliente</button>`:''}
-    <button class="btn btnGreen" style="width:100%;margin-bottom:8px;background:#128c7e;border-color:#128c7e" data-wacli title="Envía el PDF por WhatsApp desde el número del bot (+507 6789-6575)"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.125em"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> Enviar por WhatsApp${cli.wa?'':' (pedir número)'}</button>
+    <div class="row" style="gap:8px;margin-bottom:8px">
+      <button class="btn btnGreen" style="flex:1;min-width:0;background:#128c7e;border-color:#128c7e" data-wacli title="Envía el PDF por WhatsApp desde el número del bot (+507 6789-6575)"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.125em"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> WhatsApp</button>
+      <button class="btn btnGreen" style="flex:1;min-width:0" data-mailcli title="${cli.em?'Envía el PDF al correo '+attr(cli.em):'Pide el correo y envía el PDF'}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.125em"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 5L2 7"/></svg> Correo</button>
+    </div>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <button class="btn btnDark" style="flex:1;min-width:100px" data-pdfprint><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Imprimir</button>
       <button class="btn btnGhost" style="flex:1;min-width:100px" data-pdfdl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Descargar</button>
@@ -4018,6 +4023,7 @@ async function rqPDF(){
     const wb=root.querySelector("[data-wacli]"); if(wb)wb.onclick=()=>rqEnviarWA(wb,doc,fn,num,cli);
     const mc=root.querySelector("[data-mailcli]");
     if(mc)mc.onclick=async()=>{
+      if(!cli.em){ const em=prompt("Correo del cliente:",""); if(!em||!/@/.test(em))return; cli.em=em.trim(); }
       mc.disabled=true;mc.textContent="Enviando…";
       try{
         const b64=doc.output("datauristring").split(",")[1];
@@ -4052,9 +4058,8 @@ async function rqEnviarWA(btn,doc,fname,num,cli){
   if(!r2On()){ alert("Falta configurar el Worker (URL y token) en Configuración para subir el PDF."); return; }
   const nom=(cli.name&&!/@/.test(cli.name))?cli.name.split(" ")[0]:"";
   const total=money(rqTotalCalc());
-  const txt=prompt("Mensaje que acompaña al PDF:", "Hola"+(nom?" "+nom:"")+", le compartimos su cotización "+num+" por "+total+" de Asia Carrocería 🚗📄 Cualquier duda, con gusto le ayudamos por este chat.");
-  if(txt===null)return;
-  const prev=btn.innerHTML; btn.disabled=true; btn.textContent="Enviando por WhatsApp…";
+  const txt="Hola"+(nom?" "+nom:"")+", le compartimos su cotización "+num+" por "+total+" de Asia Carrocería. Cualquier duda, con gusto le ayudamos por este chat.";
+  const prev=btn.innerHTML; btn.disabled=true; btn.textContent="Enviando…";
   try{
     const blob=doc.output("blob");
     const url=await r2Put(blob,fname,"application/pdf");
@@ -4064,7 +4069,7 @@ async function rqEnviarWA(btn,doc,fname,num,cli){
     if(!r.ok||!j.ok)throw new Error(j.error||("Error "+r.status));
     logAccion("Cotización por WhatsApp","cotizador",num+" → "+tel);
     toast("Cotización enviada por WhatsApp ✓");
-    btn.textContent="Enviada por WhatsApp ✓";
+    btn.textContent="✓ Enviada";
     setTimeout(()=>{btn.innerHTML=prev;btn.disabled=false;},2500);
   }catch(e){ alert("No se envió: "+(e.message||e)); btn.innerHTML=prev; btn.disabled=false; }
 }
