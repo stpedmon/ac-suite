@@ -508,6 +508,8 @@
 @media(min-width:1500px){ .wa-split{grid-template-columns:380px 1fr} }
 @media(max-width:899px){
   .wa-conv{height:calc(100dvh - 380px);min-height:360px}
+  .wa-full{margin:-6px -4px 0}
+  .wa-full .wa-conv{height:calc(100dvh - 168px);min-height:360px;border-radius:12px}
   body.wa-chat-open .copilot-fab{display:none!important}
 }
 .wa-body a{text-decoration:underline}
@@ -525,7 +527,10 @@
 .wa-comp{display:flex;gap:6px;align-items:flex-end;margin-top:7px}
 .wa-comp .wa-ta{flex:1;min-width:0;resize:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:12.5px;line-height:1.4;background:var(--surface);color:inherit;max-height:120px}
 .wa-comp .wa-ta:focus{outline:none;border-color:#2f6d8c;box-shadow:0 0 0 2px #2f6d8c22}
-.wa-comp .btn{padding:8px 14px;font-size:12.5px;white-space:nowrap}
+.wa-comp .btn{padding:0;width:36px;height:36px;flex:0 0 36px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+.wa-comp .btn svg{width:17px;height:17px}
+.wa-comp .wa-cib{width:32px;height:32px;flex:0 0 32px;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-bottom:2px}
+.wa-comp .wa-cib svg{width:18px;height:18px}
 .wa-comp .btn:disabled{opacity:.6;cursor:default}
 .wa-foot{padding:8px 11px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}
 .wa-min .wa-bar{display:flex;align-items:center;gap:9px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 8px 26px rgba(16,18,23,.22);cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink);font-family:inherit}
@@ -589,6 +594,8 @@ const nowMonth=new Date().toISOString().slice(0,7);
 
 /* ── iconos SVG (trazo, heredan color) ── */
 const IPATH={
+  camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  send:'<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
   image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
   edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
   download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
@@ -626,8 +633,8 @@ const IPATH={
 const NAV=[["inicio","home","Inicio"],["cotizaciones","columns","CRM"],["recotizador","tag","Cotizador"],["inventario","package","Inventario"],["bodega","archive","Bodega"],["recibos","receipt","Recibos"],["seguimiento","truck","Seguimiento"],["reclamos","alert","Reclamos"],["talleres","wrench","Talleres"],["clientes","users","Clientes"],["comunicados","send","Comunicados"],["documentos","folder","Documentos"],["fiscal","calendar","Fiscal"],["vin","car","VIN"],["bot","chat","Bot WA"]];
 const NAV_PRIM=["inicio","catalogo","cotizaciones","inventario"];
 // Navegación 2.0: secciones fijas en el sidebar de escritorio + 4 ítems en la barra inferior del móvil
-const NAVGROUPS=[["",["inicio"]],["Ventas",["cotizaciones","recotizador","seguimiento","clientes"]],["Operaciones",["inventario","bodega"]],["Finanzas",["recibos","fiscal"]],["Servicio",["talleres","reclamos"]],["Gestión",["documentos","comunicados","vin","bot"]]];
-const NAV_MOBILE_PRIM=["inicio","recotizador","seguimiento","recibos"];
+const NAVGROUPS=[["",["inicio"]],["Ventas",["cotizaciones","recotizador","seguimiento","bot","clientes"]],["Operaciones",["inventario","bodega"]],["Finanzas",["recibos","fiscal"]],["Servicio",["talleres","reclamos"]],["Gestión",["documentos","comunicados","vin"]]];
+const NAV_MOBILE_PRIM=["inicio","recotizador","seguimiento","bot","recibos"];
 const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IPATH[n]||''}</svg>`;
 const WA_SVG='<svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15" style="vertical-align:-2px"><path d="M17.6 6.32A7.85 7.85 0 0 0 12 4a7.94 7.94 0 0 0-6.9 11.9L4 20l4.2-1.1A7.9 7.9 0 0 0 12 20a7.94 7.94 0 0 0 5.6-13.68zM12 18.5a6.6 6.6 0 0 1-3.36-.92l-.24-.14-2.49.65.67-2.43-.16-.25A6.56 6.56 0 1 1 12 18.5zm3.6-4.9c-.2-.1-1.17-.58-1.35-.64s-.31-.1-.44.1-.5.63-.62.76-.23.15-.43.05a5.4 5.4 0 0 1-1.59-.98 6 6 0 0 1-1.1-1.37c-.11-.2 0-.3.09-.4l.3-.35c.1-.12.13-.2.2-.34a.37.37 0 0 0 0-.35c0-.1-.44-1.06-.6-1.45s-.32-.33-.44-.34h-.38a.72.72 0 0 0-.52.24 2.18 2.18 0 0 0-.68 1.62 3.78 3.78 0 0 0 .8 2 8.7 8.7 0 0 0 3.33 2.94c.46.2.83.32 1.11.41a2.67 2.67 0 0 0 1.23.08 2 2 0 0 0 1.31-.92 1.63 1.63 0 0 0 .11-.92c-.05-.09-.18-.14-.38-.24z"/></svg>';
 
@@ -718,7 +725,8 @@ function acPend(){
   (A.seg||[]).forEach(s=>{ if(s.archivado)return; if(s.estado!=='llego')return; const o=norm(s.numero_orden); if(o&&recOrden.has(o))return; seg++; });
   // Recibos pendiente: con correo y sin enviar
   const recibos=(A.recibos||[]).filter(r=>((r.correo||'').trim())&&!r.enviado).length;
-  return {seguimiento:seg, recibos:recibos};
+  const bot=(A._botChats||[]).filter(c=>c.etiqueta&&!c.atendido).length;
+  return {seguimiento:seg, recibos:recibos, bot:bot};
 }
 const UI_VIEWS=new Set(["inicio","catalogo","cotizaciones","inventario","bodega","recibos","seguimiento","reclamos","comunicados","recotizador","ventas","talleres","clientes","documentos","fiscal","bot"]);
 function saveUI(){ try{ localStorage.setItem("ac_ui", JSON.stringify({ v:A.view, invf:A.inv.f, vf:A.vf, tf:A.tf, cf:A.cf, df:A.df, of:A.of, kf:A.kf, bf:A.bf })); }catch(e){} }
@@ -5372,6 +5380,9 @@ function viewBot(){
   let h=`<div class="h1">Bot de WhatsApp</div>`;
   if(A._botChats===undefined){ h+=`<div class="muted" style="padding:30px 0;text-align:center"><span class="spin"></span> Cargando conversaciones…</div>`; return h; }
 
+  // Móvil con un chat abierto: solo la conversación, a pantalla completa
+  if(tab==="chats"&&typeof window!=="undefined"&&window.innerWidth<900&&!A._botLista){ const ab=botAbierto(); if(ab&&chats.some(c=>String(c.phone)===String(ab))) return `<div class="wa-full">`+botVistaChats(chats)+`</div>`; }
+
   const d7=Date.now()-7*86400000;
   const act7=chats.filter(c=>c.ultimo_msg_at&&new Date(c.ultimo_msg_at).getTime()>d7).length;
   const pau=chats.filter(botPausado).length;
@@ -5572,29 +5583,67 @@ const BOT_WA_URL="https://ac-wa-bot.stpedmon.workers.dev";
 function botComposerHTML(phone){
   const ph=String(phone||"").replace(/\D/g,"");
   return `<div class="wa-comp" id="botComp-${ph}">
-    <textarea class="wa-ta" rows="2" placeholder="Escriba su respuesta… (Enter envía, Shift+Enter salto de línea)" oninput="botCompAuto(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();botEnviar('${ph}');}"></textarea>
-    <button class="btn" onclick="botEnviar('${ph}')" title="Enviar desde el número del bot (+507 6789-6575)">Enviar</button>
+    <button class="wa-ib wa-cib" onclick="botAdjuntar('${ph}')" title="Enviar una foto desde este dispositivo">${icon('camera')}</button>
+    <button class="wa-ib wa-cib" onclick="botPiezaSheet('${ph}')" title="Buscar una pieza del catálogo y enviar su foto">${icon('tag')}</button>
+    <textarea class="wa-ta" rows="1" placeholder="Escriba su respuesta…" oninput="botCompAuto(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();botEnviar('${ph}');}"></textarea>
+    <button class="btn" onclick="botEnviar('${ph}')" title="Enviar desde el número del bot (+507 6789-6575)">${icon('send')}</button>
+    <input type="file" accept="image/*" id="botFile-${ph}" hidden onchange="botAdjuntarArchivo('${ph}',this)"/>
   </div>
-  <div class="muted" style="font-size:9.5px;margin-top:4px;line-height:1.4">Se envía desde el número del bot. Al responder, el bot se pausa en este chat ${esc(String((A._botCfg||{}).bot_pausa_humano_h||"2"))} h para no escribir encima. · <a href="https://wa.me/${ph}" target="_blank" style="color:inherit">Abrir en tu WhatsApp &#8599;</a></div>`;
+  <div class="muted" style="font-size:9.5px;margin-top:4px;line-height:1.4">Se envía desde el número del bot; al responder, el bot se pausa ${esc(String((A._botCfg||{}).bot_pausa_humano_h||"2"))} h en este chat. · <a href="https://wa.me/${ph}" target="_blank" style="color:inherit">Abrir en tu WhatsApp &#8599;</a></div>`;
 }
 function botCompAuto(t){ t.style.height="auto"; t.style.height=Math.min(120,t.scrollHeight)+"px"; }
+async function botEnviarPayload(phone,payload){
+  const auth=await wkBearer(); if(!auth)throw new Error("Sesión vencida: vuelva a iniciar sesión.");
+  const r=await fetch(BOT_WA_URL+"/enviar",{method:"POST",headers:{"content-type":"application/json","authorization":auth},body:JSON.stringify(Object.assign({phone},payload))});
+  const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok)throw new Error(j.error||("Error "+r.status));
+  const c=(A._botChats||[]).find(x=>String(x.phone)===String(phone)); if(c){ c.pausado_hasta=j.pausado_hasta; c.atendido=true; c.ultimo_msg_at=new Date().toISOString(); }
+  setTimeout(()=>{ const H=A._botHilo; if(H&&H.phone===String(phone))botHiloCargar(String(phone),false); },1500);
+  return j;
+}
+function botAdjuntar(phone){ const f=document.getElementById("botFile-"+phone); if(f){ f.value=""; f.click(); } }
+async function botAdjuntarArchivo(phone,inp){
+  const file=inp.files&&inp.files[0]; if(!file)return;
+  if(!r2On()){ toast("Falta configurar el Worker (URL y token) para subir fotos."); return; }
+  const box=document.getElementById("botComp-"+phone); const ta=box&&box.querySelector("textarea"); const btn=box&&box.querySelector(".btn");
+  const caption=ta?(ta.value||"").trim():"";
+  if(btn){btn.disabled=true;} toast("Subiendo foto…");
+  try{
+    const blob=await fotoComprimir(file);
+    const url=await r2Put(blob,"wa_"+phone+"_"+Date.now()+".jpg","image/jpeg");
+    await botEnviarPayload(phone,{imagen:{url,caption},texto:caption});
+    if(ta){ta.value="";ta.style.height="auto";}
+    logAccion("Foto por WhatsApp","Bot WhatsApp",String(phone)); toast("Foto enviada ✓");
+  }catch(e){ toast(String(e.message||e)); }
+  if(btn)btn.disabled=false;
+}
+function botPiezaSheet(phone){
+  openSheet(`
+    <div class="row"><b style="font-size:15px">Enviar pieza del catálogo</b><button data-close style="margin-left:auto;border:none;background:none;font-size:20px;cursor:pointer">✕</button></div>
+    <div class="row" style="gap:6px;margin-top:10px"><input id="botPzQ" placeholder="Nombre de la pieza o SKU (ej. faro coolray)" style="flex:1" autocomplete="off"/><button class="btn btnDark" id="botPzB" style="padding:8px 12px">Buscar</button></div>
+    <div class="muted" style="font-size:10.5px;margin-top:4px">Se envía la foto del producto con nombre y precio desde el número del bot.</div>
+    <div id="botPzRes" style="margin-top:10px;max-height:52vh;overflow-y:auto"></div>
+  `,(root,close)=>{
+    const q=root.querySelector("#botPzQ"), res=root.querySelector("#botPzRes");
+    const buscar=async()=>{ const v=q.value.trim(); if(v.length<2){res.innerHTML='<div class="muted" style="font-size:11.5px;padding:6px">Escriba al menos 2 letras…</div>';return;} res.innerHTML='<div class="muted" style="font-size:11.5px;padding:6px"><span class="spin"></span> Buscando…</div>';
+      try{ const r=await fetch(r2Base()+"/buscar-productos?token="+encodeURIComponent(A.cfg.cf_token)+"&q="+encodeURIComponent(v)); const j=await r.json(); const L=((j&&j.productos)||[]).filter(p=>p.image).slice(0,30);
+        if(!L.length){res.innerHTML='<div class="muted" style="font-size:12px;padding:12px;text-align:center">Sin resultados con foto.</div>';return;}
+        res.innerHTML=L.map((p,i)=>`<div class="cz-row" data-pz="${i}" role="button" style="cursor:pointer"><img src="${attr(p.image)}" alt=""/><div style="flex:1;min-width:0"><div class="t">${esc(p.title||'')}</div><div class="m">${esc(p.sku||'—')}</div></div><span class="cz-price">${money(p.price)}</span></div>`).join('');
+        res.querySelectorAll("[data-pz]").forEach(el=>{ el.onclick=async()=>{ const p=L[+el.dataset.pz]; el.style.opacity=.5; try{ await botEnviarPayload(phone,{imagen:{url:String(p.image).split("?")[0]+"?width=1000",caption:(p.title||"")+" – "+money(p.price)}}); logAccion("Pieza por WhatsApp","Bot WhatsApp",String(phone)+" · "+(p.sku||p.title||"")); toast("Foto enviada ✓"); close(); }catch(e){ el.style.opacity=1; toast(String(e.message||e)); } }; });
+      }catch(e){ res.innerHTML='<div class="muted" style="color:#bb231e;font-size:11.5px;padding:6px">Sin conexión.</div>'; } };
+    root.querySelector("#botPzB").onclick=buscar; q.onkeydown=e=>{ if(e.key==="Enter"){e.preventDefault();buscar();} }; setTimeout(()=>q.focus(),50);
+  });
+}
 async function botEnviar(phone){
   const box=document.getElementById("botComp-"+phone); if(!box)return;
   const ta=box.querySelector("textarea"), btn=box.querySelector("button");
   const texto=(ta.value||"").trim(); if(!texto)return;
-  if(btn.disabled)return; btn.disabled=true; btn.textContent="Enviando…";
+  if(btn.disabled)return; btn.disabled=true;
   try{
-    const auth=await wkBearer(); if(!auth)throw new Error("Sesión vencida: vuelva a iniciar sesión.");
-    const r=await fetch(BOT_WA_URL+"/enviar",{method:"POST",headers:{"content-type":"application/json","authorization":auth},body:JSON.stringify({phone,texto})});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.ok)throw new Error(j.error||("Error "+r.status));
+    await botEnviarPayload(phone,{texto});
     ta.value=""; ta.style.height="auto";
-    const c=(A._botChats||[]).find(x=>String(x.phone)===String(phone)); if(c){ c.pausado_hasta=j.pausado_hasta; c.atendido=true; c.ultimo_msg_at=new Date().toISOString(); }
     logAccion("Respuesta WhatsApp","Bot WhatsApp",String(phone));
-    setTimeout(()=>{ const H=A._botHilo; if(H&&H.phone===String(phone)&&!H.msgs.some(m=>m.direccion==="out"&&m.texto===texto))botHiloCargar(String(phone),false); },1500);
-    const pb=document.querySelector('[data-act="botpausa"], #waPausa'); if(pb)render();
   }catch(e){ toast(String(e.message||e)); }
-  btn.disabled=false; btn.textContent="Enviar"; ta.focus();
+  btn.disabled=false; btn.innerHTML=icon("send"); ta.focus();
 }
 
 function botLeadSheet(id){
