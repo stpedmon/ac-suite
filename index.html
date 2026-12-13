@@ -4386,7 +4386,7 @@ function rqBuildDoc(num,cli){
   const cond="No incluye instalacion. Piezas EN STOCK: entrega en 24-48 h habiles desde bodega Panama. Piezas BAJO PEDIDO: importacion desde fabrica (China), 30-45 dias habiles desde la confirmacion del pago. Pago: Yappy / transferencia ACH. Cotizacion valida por 15 dias, sujeta a disponibilidad.";
   const cl=doc.splitTextToSize(cond,W-2*M); doc.text(cl,M,foY+22.5);
   let yCond=foY+22.5+cl.length*3.4+1;
-  if(gPed.length){ const dl=doc.splitTextToSize(RQ_DEVOL_TXT,W-2*M); if(yCond+dl.length*3.4+12>H-M){doc.addPage();yCond=M+8;} doc.setFont("helvetica","bold");doc.setFontSize(7.5);doc.setTextColor(187,35,30);doc.text(dl,M,yCond+2.5); yCond+=dl.length*3.4+2; }
+  if(gPed.length){ doc.setFont("helvetica","bold");doc.setFontSize(7.5); const dl=doc.splitTextToSize(RQ_DEVOL_TXT,W-2*M); if(yCond+dl.length*3.4+12>H-M){doc.addPage();yCond=M+8;} doc.setFont("helvetica","bold");doc.setFontSize(7.5);doc.setTextColor(187,35,30);doc.text(dl,M,yCond+2.5); yCond+=dl.length*3.4+2; }
   doc.setFont("helvetica","italic");doc.setFontSize(7);doc.setTextColor(140,140,140);
   const refr=doc.splitTextToSize("Esta cotizacion es referencial. Precios y disponibilidad sujetos a validacion al recibir el pedido.",W-2*M);
   doc.text(refr,M,yCond+2);
