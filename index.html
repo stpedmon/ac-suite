@@ -407,6 +407,7 @@
 .ac-tab .cnt{font-size:10.5px;font-weight:700;background:var(--subtle);color:var(--muted);border-radius:999px;padding:0 6px;min-width:17px;text-align:center}
 .ac-tab.on .cnt{background:#fde3e1;color:#bb231e}
 .rt-head{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px}.rt-head .h1{margin:0}.rt-sub{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:5px}
+.rt-stats .sic{width:38px;height:38px}.rt-stats .sic svg{width:19px;height:19px}
 .rt-day{display:flex;align-items:center;gap:12px;margin:18px 2px 8px}
 .rt-date{width:46px;height:50px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
 .rt-date b{font-size:19px;font-weight:800}.rt-date span{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-top:3px;font-weight:600}
@@ -3583,7 +3584,7 @@ function viewRetiros(){
   const stat=(ic,v,k,col,bg,sub)=>`<div class="ac-stat"><span class="sic" style="${bg?`background:${bg};color:${col}`:''}">${ic}</span><div><div class="sv" style="${v&&col?`color:${col}`:''}">${v}</div><div class="sk">${k}</div>${sub?`<div class="muted" style="font-size:10.5px">${sub}</div>`:''}</div></div>`;
   let h=`<div class="rt-head"><div><div class="h1">Retiros en bodega</div><div class="rt-sub">${I.pin.replace('<svg','<svg width="13" height="13"')} Suprema Storage – Mini Depósitos, Costa del Este · L-V 9:00-5:00 · Sáb 9:00-1:00</div></div>
     <button class="btn btnGhost" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px" data-retcal><span style="width:16px;height:16px;display:inline-flex">${icon('calendar')}</span>Ver en mi Google Calendar</button></div>`;
-  if(!R.pasados) h+=`<div class="ac-stats">
+  if(!R.pasados) h+=`<div class="ac-stats rt-stats">
     ${stat(icon('calendar'),nHoy.length,"Hoy","#bb231e","#fdecea",nHoy.length?nHoy.filter(x=>x.estado==="confirmado").length+" confirmado"+(nHoy.filter(x=>x.estado==="confirmado").length===1?"":"s"):"")}
     ${stat(I.clk,nMan.length,"Mañana")}
     ${stat(icon('package'),nSem.length,"Próximos 7 días")}
