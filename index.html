@@ -2702,7 +2702,7 @@ async function rcFactura(id){
       else{ e.disabled=false; e.textContent="Reintentar"; M.innerHTML=`<div style="color:#bb231e">${esc(k.error||"No se pudo emitir.")}</div>`; } };
     const pd=root.querySelector("[data-fxpdf]"); if(pd)pd.onclick=async()=>{ pd.disabled=true; pd.textContent="Descargando…"; const k=await facturaApi("pdf",{id}); pd.disabled=false; pd.textContent="Descargar PDF";
       if(!k.ok){ M.innerHTML=`<div style="color:#bb231e">${esc(k.error||"No se pudo descargar.")}</div>`; return; }
-      const bin=atob(k.pdf), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i); const url=URL.createObjectURL(new Blob([u8],{type:"application/pdf"})); const a=document.createElement("a"); a.href=url; a.download=k.nombre||"factura.pdf"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),30000); };
+      const bin=atob(String(k.pdf).replace(/[^A-Za-z0-9+/=]/g,"")), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i); const url=URL.createObjectURL(new Blob([u8],{type:"application/pdf"})); const a=document.createElement("a"); a.href=url; a.download=k.nombre||"factura.pdf"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),30000); };
     const ml=root.querySelector("[data-fxmail]"); if(ml)ml.onclick=async()=>{ ml.disabled=true; const k=await facturaApi("correo",{id,correo:root.querySelector("#fxMail").value.trim()}); ml.disabled=false; M.innerHTML=k.ok?`<div style="color:#147a45">✓ Factura enviada por correo</div>`:`<div style="color:#bb231e">${esc(k.error||k.mensaje||"No se pudo enviar.")}</div>`; if(k.ok)logAccion("Envió factura por correo","Recibos","#"+x.numero_orden); };
   });
 }
