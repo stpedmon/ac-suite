@@ -4988,7 +4988,7 @@ function viewComunicados(){
 /* ═══ AVISO DE MERCANCÍA NUEVA: clientes que consultaron por un modelo en los últimos 10 días ═══ */
 const STOCK_AVISO_DIAS=10, STOCK_AVISO_MARCA="Acaban de llegar a nuestra bodega en Panamá repuestos nuevos";
 function stockAvisoTxt(nom,veh){ return "Hola "+(nom||"estimado cliente")+", le escribimos de AC Asia Carrocería porque hace poco nos consultó por piezas para su "+veh+". "+STOCK_AVISO_MARCA+" para ese modelo. Responda a este mensaje y le confirmamos si tenemos la pieza que necesita y su precio."; }
-function stockAvisoNombre(n){ const t=String(n||"").replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ' ]/g," ").trim().split(/\s+/)[0]||""; return t.length>=2&&!/@/.test(n||"")?t.charAt(0).toUpperCase()+t.slice(1).toLowerCase():""; }
+function stockAvisoNombre(n){ const t=String(n||"").replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ' ]/g," ").trim().split(/\s+/)[0]||""; return t.length>=2&&t.length<=12&&!/@/.test(n||"")?t.charAt(0).toUpperCase()+t.slice(1).toLowerCase():""; }
 async function stockAvisoModal(){
   const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\(.*?\)/g,"").replace(/\s+/g," ").trim();
   openSheet(`<div class="row"><b style="font-size:15px">Avisar llegada de mercancía</b><button data-close style="margin-left:auto;border:none;background:none;font-size:20px;cursor:pointer">×</button></div><div id="saBody" class="muted" style="padding:16px 0">Buscando clientes de los últimos ${STOCK_AVISO_DIAS} días…</div>`,async(root,close)=>{
