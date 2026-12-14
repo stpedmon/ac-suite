@@ -2678,7 +2678,7 @@ async function rcFactura(id){
   openSheet(`<div class="row"><b style="font-size:15px">Factura electrónica · #${esc(x.numero_orden)}</b><button data-close style="margin-left:auto;border:none;background:none;font-size:20px;cursor:pointer">×</button></div><div id="fxBody" class="muted" style="padding:14px 0">Preparando la factura…</div>`,async(root,close)=>{
     const B=root.querySelector("#fxBody");
     const j=await facturaApi("preview",{id});
-    if(j.sinCredenciales){ B.className=""; B.innerHTML=`<div class="card" style="border-left:4px solid #b45309;font-size:13px;line-height:1.5"><b>Falta conectar HKA.</b><br>Agrega en Cloudflare → Workers → <b>ac-wa-bot</b> → Settings → Variables and Secrets dos secretos: <b>HKA_TOKEN_EMPRESA</b> y <b>HKA_TOKEN_PASSWORD</b> (los datos de tu cuenta de The Factory HKA).</div>`; return; }
+    if(j.sinCredenciales){ B.className=""; B.innerHTML=`<div class="card" style="border-left:4px solid #b45309;font-size:13px;line-height:1.5"><b>Falta conectar HKA${j.ambiente==='demo'?' (ambiente de pruebas)':''}.</b><br>${esc(j.error||'')}<br><span class="muted" style="font-size:12px">Se agregan en Cloudflare → Workers → ac-wa-bot → Settings → Variables and Secrets.</span></div>`; return; }
     if(!j.resumen&&!j.factura){ B.innerHTML=`<div style="color:#bb231e">${esc(j.error||"No se pudo preparar la factura.")}</div>`; return; }
     const R=j.resumen||{}, F=j.factura;
     const amb=`<span style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;${j.ambiente==='prod'?'background:#e7f4ec;color:#147a45':'background:#fdf3e1;color:#8a5a00'}">${j.ambiente==='prod'?'PRODUCCIÓN (DGI)':'DEMO · pruebas'}</span>`;
