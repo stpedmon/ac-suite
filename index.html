@@ -2860,7 +2860,7 @@ function rcFactAplica(x){ return x.tipo!=='abono'&&!!x.pagado; }
 function rcFactPend(x){ return rcFactAplica(x)&&!rcFactOk(x)&&String(x.fecha||'').slice(0,10)>=RC_FE_DESDE; }
 function rcFactNum(x){ return rcFactOk(x)?String(x.factura.numero||'').replace(/^0+/,''):''; }
 function rcT(s){ const t=s?Date.parse(s):NaN; return isNaN(t)?0:t; }
-function rcAct(x){ return Math.max(rcT(x.created_at),rcT(x.updated_at),rcT(x.enviado_at),rcT(x.factura&&x.factura.at),rcT(x.fecha?String(x.fecha).slice(0,10)+'T12:00:00':'')); }
+function rcAct(x){ const m=Math.max(rcT(x.created_at),rcT(x.updated_at),rcT(x.enviado_at),rcT(x.factura&&x.factura.at)); return m||rcT(x.fecha?String(x.fecha).slice(0,10)+'T12:00:00':''); }
 function rcCuando(ms,conHora){
   if(!ms)return '—'; const d=new Date(ms), hoy=new Date(); const dia=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();
   const dd=Math.round((dia(hoy)-dia(d))/86400000); const hh=d.toLocaleTimeString('es-PA',{hour:'numeric',minute:'2-digit'});
