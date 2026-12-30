@@ -5007,13 +5007,16 @@ function rqBuildDoc(num,cli){
   doc.setFontSize(8);doc.setTextColor(80,80,80);doc.text("WhatsApp: "+(cli.wa||"-")+"  |  Email: "+(cli.em||"-"),M+3,y+13.5);doc.text("Ref. pedido: "+(A._rqDet.name||"")+" (cotizacion actualizada)",M+3,y+18);
   y+=25;
   // disponibilidad por pieza: EN STOCK (bodega Panama) vs BAJO PEDIDO (fabrica China)
-  const avail=items.filter(it=>!rqEsCustom(it)).map(it=>{ const q=Number(it.quantity)||0; const n=rqStockN(it.sku); const st=n<=0?"pedido":(n>=q?"stock":"parcial"); return {it:it,q:q,n:n,st:st}; });
-  const gCust=items.filter(it=>rqEsCustom(it)).map(it=>({it:it,q:Number(it.quantity)||0,n:0,st:"cargo"}));
+  /* Un cargo es una linea libre SIN numero de parte (envio, pintura, mano de obra).
+     Una linea libre CON sku es una pieza real que aun no esta en el catalogo: se clasifica como las demas. */
+  const rqEsCargo=it=>rqEsCustom(it)&&!String(it.sku||"").trim();
+  const avail=items.filter(it=>!rqEsCargo(it)).map(it=>{ const q=Number(it.quantity)||0; const n=rqStockN(it.sku); const st=n<=0?"pedido":(n>=q?"stock":"parcial"); return {it:it,q:q,n:n,st:st}; });
+  const gCust=items.filter(rqEsCargo).map(it=>({it:it,q:Number(it.quantity)||0,n:0,st:"cargo"}));
   const gStock=avail.filter(a=>a.st==="stock"), gPed=avail.filter(a=>a.st!=="stock");
   const nParc=avail.filter(a=>a.st==="parcial").length;
   // recuadro de disponibilidad (cambia segun lo que haya en la cotizacion)
   let cbTitle,cbSub,cbTxt,cbCol,cbFill;
-  if(gPed.length===0){ cbTitle="DISPONIBLE EN STOCK - PANAMA"; cbSub="Entrega: 24 a 48 horas habiles"; cbTxt="Todas las piezas de esta cotizacion estan en nuestra bodega de Panama. Retiro en bodega o entrega a domicilio una vez confirmado el pago."; cbCol=[6,95,70]; cbFill=[236,253,245]; }
+  if(avail.length>0&&gPed.length===0){ cbTitle="DISPONIBLE EN STOCK - PANAMA"; cbSub="Entrega: 24 a 48 horas habiles"; cbTxt="Todas las piezas de esta cotizacion estan en nuestra bodega de Panama. Retiro en bodega o entrega a domicilio una vez confirmado el pago."; cbCol=[6,95,70]; cbFill=[236,253,245]; }
   else if(gStock.length===0&&nParc===0){ cbTitle="PEDIDO DIRECTO DESDE CHINA"; cbSub="Tiempo estimado de importacion: 30 a 45 dias habiles"; cbTxt="Piezas importadas bajo pedido directo desde fabrica en China. El plazo se cuenta desde la confirmacion del pago y puede variar segun aduanas y fabrica."; cbCol=[187,35,30]; cbFill=[253,243,243]; }
   else { cbTitle="DISPONIBILIDAD MIXTA"; cbSub=gStock.length+" pieza(s) en stock en Panama (24-48 h habiles)  |  "+gPed.length+" pieza(s) bajo pedido desde China (30-45 dias habiles)"; cbTxt="Las piezas en stock pueden entregarse de inmediato al confirmar el pago; las piezas bajo pedido se importan desde fabrica y el plazo se cuenta desde la confirmacion del pago."+(nParc?" Las marcadas como PARCIAL tienen parte de la cantidad en stock y el resto bajo pedido.":""); cbCol=[26,26,26]; cbFill=[245,245,245]; }
   doc.setFillColor(cbFill[0],cbFill[1],cbFill[2]);doc.setDrawColor(cbCol[0],cbCol[1],cbCol[2]);doc.setLineWidth(.3);
